@@ -2,11 +2,15 @@
 
 一个面向数据结构学习的 Windows 桌面程序。你可以在画布上创建节点、改变指针，再用自己搭出的结构运行算法。播放器逐步显示代码、当前访问的节点与中文解释，支持 C、C++、Java 和 Python。
 
+> 下载即用：[GitHub Releases](https://github.com/Benswell/structure-notes/releases) ｜ 图文上手：[详细使用教程](docs/tutorial.md)
+
+![结构手记交互画布与代码面板](docs/screenshots/lab-canvas.png)
+
 ## 开始使用
 
-在安装了 .NET Framework 4.8 或更高版本的 Windows 上运行 `结构手记练习版.exe`。课程讲义、实验代码和题目动画随程序一起分发，可以离线使用。视频和原题链接会在浏览器中打开。
+前往 [Releases](https://github.com/Benswell/structure-notes/releases) 下载 Windows 可执行文件（如 `structure-notes-1.5.exe`；从源码自行编译的产物为 `结构手记练习版.exe`），在安装了 .NET Framework 4.8 或更高版本的 Windows 10 1903+ / 11 上双击即可运行。课程讲义、实验代码和题目动画随程序一起分发，可以离线使用；视频和原题链接会在浏览器中打开。首次运行如出现 Windows SmartScreen「未知发布者」提示，点击 **更多信息 → 仍要运行** 即可。
 
-第一次打开时会显示 **上手指南**，点击 **开始链表练习** 即可跟着画布完成连线、断开和重新连接。左侧的 **上手指南** 可以随时打开。
+第一次打开时会显示 **上手指南**，点击 **开始链表练习** 即可跟着画布完成连线、断开和重新连接。左侧的 **上手指南** 可以随时打开。更多界面操作与学习路线见 [使用教程](docs/tutorial.md)。
 
 在 **代码可视化 → 课程实例库** 搜索「环入口」，用 **内置样例** 观察快慢指针如何相遇、如何找到入口。也可以在单向链表画布上把尾节点连回某个节点，再选 **我的画布** 重做这段推演。退出播放器后可继续编辑原画布。
 
@@ -33,6 +37,8 @@
 
 选择「内置样例」可直接观看固定输入，选择「我的画布」可把当前实验内容交给相同的逐步算法。每一步都有中文解释、代码行高亮与画布动画，代码可切换为 C、C++、Java 或 Python，也可以查看或复制整段代码。
 
+![课程示例播放器：快慢指针定位环入口](docs/screenshots/player-cycle.png)
+
 ## 从源码构建
 
 ### 使用 Visual Studio
@@ -58,7 +64,7 @@
 .\build.ps1 -Test
 ```
 
-GitHub Actions 会在 Windows 上构建解决方案，校验内嵌课程资源，并上传构建产物。可在仓库 **Actions → Windows build** 中打开一次成功的运行，在 **Artifacts** 下载 `structure-notes-windows`。
+GitHub Actions 会在 Windows 上构建解决方案并校验内嵌课程资源。如需获取最新提交的自动构建产物，可在登录 GitHub 后打开仓库 **Actions → Windows build** 中一次成功的运行，在 **Artifacts** 下载 `structure-notes-windows`（压缩包内为 `structure-notes.exe`）；日常使用建议直接从 [Releases](https://github.com/Benswell/structure-notes/releases) 下载。
 
 ## 源码导航
 

@@ -35,7 +35,7 @@
 
 ## 2. 下载与第一次启动
 
-1. 到 [Releases](https://github.com/Benswell/structure-notes/releases) 下载 `结构手记练习版.exe`（约 540 KB），放到任意文件夹，例如 `D:\Tools\`。
+1. 到 [Releases](https://github.com/Benswell/structure-notes/releases) 下载 Windows 可执行文件（如 `structure-notes-1.5.exe`，约 540 KB；若从源码自行编译，生成的程序名为 `结构手记练习版.exe`），放到任意文件夹，例如 `D:\Tools\`。
 2. 双击运行。不需要安装，也不会写注册表。
 3. 如果 Windows 弹出「Windows 已保护你的电脑」，点 **更多信息 → 仍要运行**（程序没有代码签名，这是正常提示）。
 4. 若提示缺少 .NET Framework，说明系统低于 Windows 10 1903，请先安装 [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48)。
