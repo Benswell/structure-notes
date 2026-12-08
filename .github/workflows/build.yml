@@ -14,25 +14,38 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: microsoft/setup-msbuild@v2
+
       - name: Build Release
         run: msbuild StructureNotes.sln /t:Build /p:Configuration=Release /nologo
+
+      # 产物名是「结构手记练习版.exe」。这里用 glob 取文件、用 pwsh 执行：
+      # Windows PowerShell 5.1 会按系统代码页解码 BOM-less 脚本，中文路径会变成乱码。
       - name: Read embedded learning content
-        shell: powershell
+        shell: pwsh
         run: |
-          $exe = (Resolve-Path 'artifacts/Release/结构手记练习版.exe').Path
+          $exe = (Get-ChildItem 'artifacts/Release/*.exe' | Select-Object -First 1).FullName
+          if (-not $exe) { throw 'Release 产物不存在，请检查 msbuild 的输出路径。' }
+          Write-Output "artifact: $exe"
           $assembly = [Reflection.Assembly]::LoadFile($exe)
           foreach ($name in 'catalog.json', 'lessons.json', 'exercises.json') {
             $stream = $assembly.GetManifestResourceStream($name)
             if ($null -eq $stream) { throw "Missing resource $name" }
             $reader = New-Object IO.StreamReader($stream)
             try {
-              $entries = $reader.ReadToEnd() | ConvertFrom-Json
+              $entries = @($reader.ReadToEnd() | ConvertFrom-Json)
               if ($entries.Count -eq 0) { throw "Empty resource $name" }
               Write-Output "$name - $($entries.Count) entries"
             } finally { $reader.Dispose() }
           }
+
+      - name: Stage artifact
+        shell: pwsh
+        run: |
+          $exe = (Get-ChildItem 'artifacts/Release/*.exe' | Select-Object -First 1).FullName
+          Copy-Item $exe 'artifacts/Release/structure-notes.exe'
+
       - uses: actions/upload-artifact@v4
         with:
           name: structure-notes-windows
-          path: artifacts/Release/结构手记练习版.exe
+          path: artifacts/Release/structure-notes.exe
           if-no-files-found: error
