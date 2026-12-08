@@ -1,0 +1,4675 @@
+[
+ {
+  "Id": "P1160",
+  "Title": "队列安排",
+  "Brief": "在指定编号的左侧或右侧插入学生，再按编号删除。重复删除要忽略，输出最终队列。",
+  "Why": "以编号作地址维护双链表，直接定位前驱和后继。每次改线 O(1)，总时间 O(N+M)。",
+  "Code": "def P1160(text):\n    data = iter(map(int, text.split()))\n    n = next(data)\n    left, right = ([0] * (n + 1), [0] * (n + 1))\n    alive = {1}\n    head = 1\n    for student in range(2, n + 1):\n        neighbor, side = (next(data), next(data))\n        a, b = (left[neighbor], neighbor) if side == 0 else (neighbor, right[neighbor])\n        left[student], right[student] = (a, b)\n        if a:\n            right[a] = student\n        else:\n            head = student\n        if b:\n            left[b] = student\n        alive.add(student)\n    for _ in range(next(data)):\n        student = next(data)\n        if student in alive:\n            a, b = (left[student], right[student])\n            if a:\n                right[a] = b\n            else:\n                head = b\n            if b:\n                left[b] = a\n            alive.remove(student)\n    result = []\n    while head:\n        result.append(head)\n        head = right[head]\n    return ' '.join(map(str, result))",
+  "Cases": [
+   {
+    "Input": "4\n1 0\n2 1\n1 0\n2\n3\n3",
+    "Answer": "2 4 1",
+    "Frames": [
+     {
+      "Action": "init",
+      "Values": [
+       "1"
+      ],
+      "Text": "1 号学生已经入列，队首和队尾都是 1。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 5
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "2",
+       "1"
+      ],
+      "Text": "把 2 接到 1 的左侧。",
+      "Edges": [
+       [
+        0,
+        1
+       ]
+      ],
+      "Focus": 0,
+      "Line": 9
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "2",
+       "3",
+       "1"
+      ],
+      "Text": "把 3 接到 2 的右侧。",
+      "Edges": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "Focus": 1,
+      "Line": 9
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "2",
+       "3",
+       "4",
+       "1"
+      ],
+      "Text": "把 4 接到 1 的左侧。",
+      "Edges": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        3
+       ]
+      ],
+      "Focus": 2,
+      "Line": 9
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "2",
+       "4",
+       "1"
+      ],
+      "Text": "删除 3，连接它的原前驱与后继。",
+      "Edges": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "Focus": -1,
+      "Line": 22
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "2",
+       "4",
+       "1"
+      ],
+      "Text": "3 已离队，重复删除不改变顺序。",
+      "Edges": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "Focus": -1,
+      "Line": 19
+     },
+     {
+      "Action": "output",
+      "Values": [
+       "2",
+       "4",
+       "1"
+      ],
+      "Text": "执行结束，输出 2 4 1。",
+      "Edges": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "Focus": -1,
+      "Line": 32
+     }
+    ]
+   }
+  ],
+  "Listings": {
+   "C": {
+    "Code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <limits.h>\n\nstatic int nextInt(void) {\n    int value;\n    if (scanf(\"%d\", &value) != 1) exit(1);\n    return value;\n}\n\nint main(void) {\n    int n = nextInt();\n    int *left = calloc(n + 1, sizeof(*left));\n    int *right = calloc(n + 1, sizeof(*right));\n    int *alive = calloc(n + 1, sizeof(*alive));\n    int head = 1;\n    alive[1] = 1;\n    for (int student = 2; student <= n; student++) {\n        int neighbor = nextInt(), side = nextInt();\n        int a = side == 0 ? left[neighbor] : neighbor;\n        int b = side == 0 ? neighbor : right[neighbor];\n        left[student] = a;\n        right[student] = b;\n        if (a != 0) right[a] = student;\n        else head = student;\n        if (b != 0) left[b] = student;\n        alive[student] = 1;\n    }\n    int removals = nextInt();\n    for (int k = 0; k < removals; k++) {\n        int student = nextInt();\n        if (alive[student] == 0) continue;\n        int a = left[student], b = right[student];\n        if (a != 0) right[a] = b;\n        else head = b;\n        if (b != 0) left[b] = a;\n        alive[student] = 0;\n    }\n    for (int student = head; student != 0; student = right[student]) {\n        if (student != head) putchar(' ');\n        printf(\"%lld\", (long long)(student));\n    }\n    putchar('\\n');\n    return 0;\n}",
+    "Lines": {
+     "5": 16,
+     "9": 22,
+     "19": 32,
+     "22": 34,
+     "32": 41
+    }
+   },
+   "C++": {
+    "Code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint nextInt() {\n    int value;\n    cin >> value;\n    return value;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n = nextInt();\n    vector<int> left(n + 1);\n    vector<int> right(n + 1);\n    vector<int> alive(n + 1);\n    int head = 1;\n    alive[1] = 1;\n    for (int student = 2; student <= n; student++) {\n        int neighbor = nextInt(), side = nextInt();\n        int a = side == 0 ? left[neighbor] : neighbor;\n        int b = side == 0 ? neighbor : right[neighbor];\n        left[student] = a;\n        right[student] = b;\n        if (a != 0) right[a] = student;\n        else head = student;\n        if (b != 0) left[b] = student;\n        alive[student] = 1;\n    }\n    int removals = nextInt();\n    for (int k = 0; k < removals; k++) {\n        int student = nextInt();\n        if (alive[student] == 0) continue;\n        int a = left[student], b = right[student];\n        if (a != 0) right[a] = b;\n        else head = b;\n        if (b != 0) left[b] = a;\n        alive[student] = 0;\n    }\n    for (int student = head; student != 0; student = right[student]) {\n        if (student != head) cout << ' ';\n        cout << (student);\n    }\n    cout << '\\n';\n    return 0;\n}",
+    "Lines": {
+     "5": 17,
+     "9": 23,
+     "19": 33,
+     "22": 35,
+     "32": 42
+    }
+   },
+   "Java": {
+    "Code": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n\n    static final StreamTokenizer input = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));\n    static int nextInt() throws IOException {\n        input.nextToken();\n        return (int)input.nval;\n    }\n\n    static final PrintWriter out = new PrintWriter(new BufferedWriter(new OutputStreamWriter(System.out)));\n\n    public static void main(String[] args) throws Exception {\n        int n = nextInt();\n        int[] left = new int[n + 1];\n        int[] right = new int[n + 1];\n        int[] alive = new int[n + 1];\n        int head = 1;\n        alive[1] = 1;\n        for (int student = 2; student <= n; student++) {\n            int neighbor = nextInt(), side = nextInt();\n            int a = side == 0 ? left[neighbor] : neighbor;\n            int b = side == 0 ? neighbor : right[neighbor];\n            left[student] = a;\n            right[student] = b;\n            if (a != 0) right[a] = student;\n            else head = student;\n            if (b != 0) left[b] = student;\n            alive[student] = 1;\n        }\n        int removals = nextInt();\n        for (int k = 0; k < removals; k++) {\n            int student = nextInt();\n            if (alive[student] == 0) continue;\n            int a = left[student], b = right[student];\n            if (a != 0) right[a] = b;\n            else head = b;\n            if (b != 0) left[b] = a;\n            alive[student] = 0;\n        }\n        for (int student = head; student != 0; student = right[student]) {\n            if (student != head) out.print(' ');\n            out.print(student);\n        }\n        out.println();\n        out.flush();\n    }\n}",
+    "Lines": {
+     "5": 18,
+     "9": 24,
+     "19": 34,
+     "22": 36,
+     "32": 43
+    }
+   }
+  }
+ },
+ {
+  "Id": "P1540",
+  "Title": "[NOIP 2010 提高组] 机器翻译",
+  "Brief": "缓存满时淘汰最早进入的单词。求翻译过程中查词典的次数。",
+  "Why": "队列负责淘汰顺序，集合负责判断是否命中。命中不会刷新先后次序。",
+  "Code": "from collections import deque\n\ndef P1540(text):\n    m, n, *words = map(int, text.split())\n    queue, stored = (deque(), set())\n    misses = 0\n    for word in words:\n        hit = word in stored\n        if not hit:\n            misses += 1\n            if len(queue) == m:\n                stored.remove(queue.popleft())\n            queue.append(word)\n            stored.add(word)\n    return str(misses)",
+  "Cases": [
+   {
+    "Input": "3 7\n1 2 1 5 4 4 1",
+    "Answer": "5",
+    "Frames": [
+     {
+      "Action": "init",
+      "Values": [],
+      "Text": "缓存上限为 3 个单词，从空队列开始。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 4
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1"
+      ],
+      "Text": "访问 1：未命中，进入队尾；已查词典 1 次",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 12
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "2"
+      ],
+      "Text": "访问 2：未命中，进入队尾；已查词典 2 次",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 12
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "2"
+      ],
+      "Text": "访问 1：命中，次序不变；已查词典 2 次",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 7
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "2",
+       "5"
+      ],
+      "Text": "访问 5：未命中，进入队尾；已查词典 3 次",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 12
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "2",
+       "5",
+       "4"
+      ],
+      "Text": "访问 4：未命中，进入队尾；已查词典 4 次",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 12
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "2",
+       "5",
+       "4"
+      ],
+      "Text": "访问 4：命中，次序不变；已查词典 4 次",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 7
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "5",
+       "4",
+       "1"
+      ],
+      "Text": "访问 1：未命中，进入队尾；已查词典 5 次",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 12
+     },
+     {
+      "Action": "output",
+      "Values": [
+       "5",
+       "4",
+       "1"
+      ],
+      "Text": "执行结束，输出 5。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 14
+     }
+    ]
+   }
+  ],
+  "Listings": {
+   "C": {
+    "Code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <limits.h>\n\nstatic int nextInt(void) {\n    int value;\n    if (scanf(\"%d\", &value) != 1) exit(1);\n    return value;\n}\n\nint main(void) {\n    int capacity = nextInt(), n = nextInt();\n    int *queue = calloc(n, sizeof(*queue));\n    int *stored = calloc(1001, sizeof(*stored));\n    int first = 0, end = 0, misses = 0;\n    for (int i = 0; i < n; i++) {\n        int word = nextInt();\n        if (stored[word] != 0) continue;\n        misses++;\n        if (end - first == capacity) stored[queue[first++]] = 0;\n        queue[end++] = word;\n        stored[word] = 1;\n    }\n    printf(\"%lld\", (long long)(misses));\n    putchar('\\n');\n    return 0;\n}",
+    "Lines": {
+     "4": 14,
+     "7": 18,
+     "12": 21,
+     "14": 24
+    }
+   },
+   "C++": {
+    "Code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint nextInt() {\n    int value;\n    cin >> value;\n    return value;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int capacity = nextInt(), n = nextInt();\n    vector<int> queue(n);\n    vector<int> stored(1001);\n    int first = 0, end = 0, misses = 0;\n    for (int i = 0; i < n; i++) {\n        int word = nextInt();\n        if (stored[word] != 0) continue;\n        misses++;\n        if (end - first == capacity) stored[queue[first++]] = 0;\n        queue[end++] = word;\n        stored[word] = 1;\n    }\n    cout << (misses);\n    cout << '\\n';\n    return 0;\n}",
+    "Lines": {
+     "4": 15,
+     "7": 19,
+     "12": 22,
+     "14": 25
+    }
+   },
+   "Java": {
+    "Code": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n\n    static final StreamTokenizer input = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));\n    static int nextInt() throws IOException {\n        input.nextToken();\n        return (int)input.nval;\n    }\n\n    static final PrintWriter out = new PrintWriter(new BufferedWriter(new OutputStreamWriter(System.out)));\n\n    public static void main(String[] args) throws Exception {\n        int capacity = nextInt(), n = nextInt();\n        int[] queue = new int[n];\n        int[] stored = new int[1001];\n        int first = 0, end = 0, misses = 0;\n        for (int i = 0; i < n; i++) {\n            int word = nextInt();\n            if (stored[word] != 0) continue;\n            misses++;\n            if (end - first == capacity) stored[queue[first++]] = 0;\n            queue[end++] = word;\n            stored[word] = 1;\n        }\n        out.print(misses);\n        out.println();\n        out.flush();\n    }\n}",
+    "Lines": {
+     "4": 16,
+     "7": 20,
+     "12": 23,
+     "14": 26
+    }
+   }
+  }
+ },
+ {
+  "Id": "P1449",
+  "Title": "后缀表达式",
+  "Brief": "计算以点分隔数字、以 @ 结束的后缀表达式。",
+  "Why": "每遇运算符先弹右操作数，再弹左操作数。点终止一个完整数字。",
+  "Code": "def P1449(text):\n    stack = []\n    digits = ''\n    for ch in text.strip():\n        if ch.isdigit():\n            digits += ch\n        elif ch == '.':\n            value = int(digits)\n            stack.append(value)\n            digits = ''\n        elif ch == '@':\n            break\n        else:\n            right = stack.pop()\n            left = stack.pop()\n            if ch == '+':\n                result = left + right\n            elif ch == '-':\n                result = left - right\n            elif ch == '*':\n                result = left * right\n            else:\n                result = abs(left) // abs(right)\n                if (left < 0) != (right < 0):\n                    result = -result\n            stack.append(result)\n    return str(stack[-1])",
+  "Cases": [
+   {
+    "Input": "3.5.2.-*7.+@",
+    "Answer": "16",
+    "Frames": [
+     {
+      "Action": "init",
+      "Values": [],
+      "Text": "从空栈开始。从左向右读，点号结束一个整数。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 1,
+      "Tokens": [
+       "3",
+       "5",
+       "2",
+       "-",
+       "*",
+       "7",
+       "+",
+       "@"
+      ],
+      "TokenIndex": -1,
+      "Token": "",
+      "Left": "",
+      "Right": "",
+      "Result": "",
+      "Keys": [],
+      "LeftKey": null,
+      "RightKey": null
+     },
+     {
+      "Action": "read",
+      "Values": [],
+      "Text": "读到完整的整数 3，下一步将它压入栈。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 7,
+      "Tokens": [
+       "3",
+       "5",
+       "2",
+       "-",
+       "*",
+       "7",
+       "+",
+       "@"
+      ],
+      "TokenIndex": 0,
+      "Token": "3",
+      "Left": "",
+      "Right": "",
+      "Result": "",
+      "Keys": [],
+      "LeftKey": null,
+      "RightKey": null
+     },
+     {
+      "Action": "push",
+      "Values": [
+       "3"
+      ],
+      "Text": "把 3 压入栈顶。",
+      "Edges": [],
+      "Focus": 0,
+      "Line": 8,
+      "Tokens": [
+       "3",
+       "5",
+       "2",
+       "-",
+       "*",
+       "7",
+       "+",
+       "@"
+      ],
+      "TokenIndex": 0,
+      "Token": "3",
+      "Left": "",
+      "Right": "",
+      "Result": "",
+      "Keys": [
+       "0"
+      ],
+      "LeftKey": null,
+      "RightKey": null
+     },
+     {
+      "Action": "read",
+      "Values": [
+       "3"
+      ],
+      "Text": "读到完整的整数 5，下一步将它压入栈。",
+      "Edges": [],
+      "Focus": 0,
+      "Line": 7,
+      "Tokens": [
+       "3",
+       "5",
+       "2",
+       "-",
+       "*",
+       "7",
+       "+",
+       "@"
+      ],
+      "TokenIndex": 1,
+      "Token": "5",
+      "Left": "",
+      "Right": "",
+      "Result": "",
+      "Keys": [
+       "0"
+      ],
+      "LeftKey": null,
+      "RightKey": null
+     },
+     {
+      "Action": "push",
+      "Values": [
+       "3",
+       "5"
+      ],
+      "Text": "把 5 压入栈顶。",
+      "Edges": [],
+      "Focus": 1,
+      "Line": 8,
+      "Tokens": [
+       "3",
+       "5",
+       "2",
+       "-",
+       "*",
+       "7",
+       "+",
+       "@"
+      ],
+      "TokenIndex": 1,
+      "Token": "5",
+      "Left": "",
+      "Right": "",
+      "Result": "",
+      "Keys": [
+       "0",
+       "1"
+      ],
+      "LeftKey": null,
+      "RightKey": null
+     },
+     {
+      "Action": "read",
+      "Values": [
+       "3",
+       "5"
+      ],
+      "Text": "读到完整的整数 2，下一步将它压入栈。",
+      "Edges": [],
+      "Focus": 1,
+      "Line": 7,
+      "Tokens": [
+       "3",
+       "5",
+       "2",
+       "-",
+       "*",
+       "7",
+       "+",
+       "@"
+      ],
+      "TokenIndex": 2,
+      "Token": "2",
+      "Left": "",
+      "Right": "",
+      "Result": "",
+      "Keys": [
+       "0",
+       "1"
+      ],
+      "LeftKey": null,
+      "RightKey": null
+     },
+     {
+      "Action": "push",
+      "Values": [
+       "3",
+       "5",
+       "2"
+      ],
+      "Text": "把 2 压入栈顶。",
+      "Edges": [],
+      "Focus": 2,
+      "Line": 8,
+      "Tokens": [
+       "3",
+       "5",
+       "2",
+       "-",
+       "*",
+       "7",
+       "+",
+       "@"
+      ],
+      "TokenIndex": 2,
+      "Token": "2",
+      "Left": "",
+      "Right": "",
+      "Result": "",
+      "Keys": [
+       "0",
+       "1",
+       "2"
+      ],
+      "LeftKey": null,
+      "RightKey": null
+     },
+     {
+      "Action": "popRight",
+      "Values": [
+       "3",
+       "5"
+      ],
+      "Text": "遇到 -，先弹出 2，它是右操作数。",
+      "Edges": [],
+      "Focus": 1,
+      "Line": 13,
+      "Tokens": [
+       "3",
+       "5",
+       "2",
+       "-",
+       "*",
+       "7",
+       "+",
+       "@"
+      ],
+      "TokenIndex": 3,
+      "Token": "-",
+      "Left": "",
+      "Right": "2",
+      "Result": "",
+      "Keys": [
+       "0",
+       "1"
+      ],
+      "LeftKey": null,
+      "RightKey": "2"
+     },
+     {
+      "Action": "popLeft",
+      "Values": [
+       "3"
+      ],
+      "Text": "再弹出 5 作为左操作数，计算顺序为 5 - 2。",
+      "Edges": [],
+      "Focus": 0,
+      "Line": 14,
+      "Tokens": [
+       "3",
+       "5",
+       "2",
+       "-",
+       "*",
+       "7",
+       "+",
+       "@"
+      ],
+      "TokenIndex": 3,
+      "Token": "-",
+      "Left": "5",
+      "Right": "2",
+      "Result": "",
+      "Keys": [
+       "0"
+      ],
+      "LeftKey": "1",
+      "RightKey": "2"
+     },
+     {
+      "Action": "calculate",
+      "Values": [
+       "3"
+      ],
+      "Text": "5 - 2 得到 3，此时结果还在栈外。",
+      "Edges": [],
+      "Focus": 0,
+      "Line": 18,
+      "Tokens": [
+       "3",
+       "5",
+       "2",
+       "-",
+       "*",
+       "7",
+       "+",
+       "@"
+      ],
+      "TokenIndex": 3,
+      "Token": "-",
+      "Left": "5",
+      "Right": "2",
+      "Result": "3",
+      "Keys": [
+       "0"
+      ],
+      "LeftKey": "1",
+      "RightKey": "2"
+     },
+     {
+      "Action": "pushResult",
+      "Values": [
+       "3",
+       "3"
+      ],
+      "Text": "把运算结果 3 压回栈，继续读下一个符号。",
+      "Edges": [],
+      "Focus": 1,
+      "Line": 25,
+      "Tokens": [
+       "3",
+       "5",
+       "2",
+       "-",
+       "*",
+       "7",
+       "+",
+       "@"
+      ],
+      "TokenIndex": 3,
+      "Token": "-",
+      "Left": "5",
+      "Right": "2",
+      "Result": "3",
+      "Keys": [
+       "0",
+       "r3"
+      ],
+      "LeftKey": "1",
+      "RightKey": "2"
+     },
+     {
+      "Action": "popRight",
+      "Values": [
+       "3"
+      ],
+      "Text": "遇到 *，先弹出 3，它是右操作数。",
+      "Edges": [],
+      "Focus": 0,
+      "Line": 13,
+      "Tokens": [
+       "3",
+       "5",
+       "2",
+       "-",
+       "*",
+       "7",
+       "+",
+       "@"
+      ],
+      "TokenIndex": 4,
+      "Token": "*",
+      "Left": "",
+      "Right": "3",
+      "Result": "",
+      "Keys": [
+       "0"
+      ],
+      "LeftKey": null,
+      "RightKey": "r3"
+     },
+     {
+      "Action": "popLeft",
+      "Values": [],
+      "Text": "再弹出 3 作为左操作数，计算顺序为 3 * 3。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 14,
+      "Tokens": [
+       "3",
+       "5",
+       "2",
+       "-",
+       "*",
+       "7",
+       "+",
+       "@"
+      ],
+      "TokenIndex": 4,
+      "Token": "*",
+      "Left": "3",
+      "Right": "3",
+      "Result": "",
+      "Keys": [],
+      "LeftKey": "0",
+      "RightKey": "r3"
+     },
+     {
+      "Action": "calculate",
+      "Values": [],
+      "Text": "3 * 3 得到 9，此时结果还在栈外。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 20,
+      "Tokens": [
+       "3",
+       "5",
+       "2",
+       "-",
+       "*",
+       "7",
+       "+",
+       "@"
+      ],
+      "TokenIndex": 4,
+      "Token": "*",
+      "Left": "3",
+      "Right": "3",
+      "Result": "9",
+      "Keys": [],
+      "LeftKey": "0",
+      "RightKey": "r3"
+     },
+     {
+      "Action": "pushResult",
+      "Values": [
+       "9"
+      ],
+      "Text": "把运算结果 9 压回栈，继续读下一个符号。",
+      "Edges": [],
+      "Focus": 0,
+      "Line": 25,
+      "Tokens": [
+       "3",
+       "5",
+       "2",
+       "-",
+       "*",
+       "7",
+       "+",
+       "@"
+      ],
+      "TokenIndex": 4,
+      "Token": "*",
+      "Left": "3",
+      "Right": "3",
+      "Result": "9",
+      "Keys": [
+       "r4"
+      ],
+      "LeftKey": "0",
+      "RightKey": "r3"
+     },
+     {
+      "Action": "read",
+      "Values": [
+       "9"
+      ],
+      "Text": "读到完整的整数 7，下一步将它压入栈。",
+      "Edges": [],
+      "Focus": 0,
+      "Line": 7,
+      "Tokens": [
+       "3",
+       "5",
+       "2",
+       "-",
+       "*",
+       "7",
+       "+",
+       "@"
+      ],
+      "TokenIndex": 5,
+      "Token": "7",
+      "Left": "",
+      "Right": "",
+      "Result": "",
+      "Keys": [
+       "r4"
+      ],
+      "LeftKey": null,
+      "RightKey": null
+     },
+     {
+      "Action": "push",
+      "Values": [
+       "9",
+       "7"
+      ],
+      "Text": "把 7 压入栈顶。",
+      "Edges": [],
+      "Focus": 1,
+      "Line": 8,
+      "Tokens": [
+       "3",
+       "5",
+       "2",
+       "-",
+       "*",
+       "7",
+       "+",
+       "@"
+      ],
+      "TokenIndex": 5,
+      "Token": "7",
+      "Left": "",
+      "Right": "",
+      "Result": "",
+      "Keys": [
+       "r4",
+       "5"
+      ],
+      "LeftKey": null,
+      "RightKey": null
+     },
+     {
+      "Action": "popRight",
+      "Values": [
+       "9"
+      ],
+      "Text": "遇到 +，先弹出 7，它是右操作数。",
+      "Edges": [],
+      "Focus": 0,
+      "Line": 13,
+      "Tokens": [
+       "3",
+       "5",
+       "2",
+       "-",
+       "*",
+       "7",
+       "+",
+       "@"
+      ],
+      "TokenIndex": 6,
+      "Token": "+",
+      "Left": "",
+      "Right": "7",
+      "Result": "",
+      "Keys": [
+       "r4"
+      ],
+      "LeftKey": null,
+      "RightKey": "5"
+     },
+     {
+      "Action": "popLeft",
+      "Values": [],
+      "Text": "再弹出 9 作为左操作数，计算顺序为 9 + 7。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 14,
+      "Tokens": [
+       "3",
+       "5",
+       "2",
+       "-",
+       "*",
+       "7",
+       "+",
+       "@"
+      ],
+      "TokenIndex": 6,
+      "Token": "+",
+      "Left": "9",
+      "Right": "7",
+      "Result": "",
+      "Keys": [],
+      "LeftKey": "r4",
+      "RightKey": "5"
+     },
+     {
+      "Action": "calculate",
+      "Values": [],
+      "Text": "9 + 7 得到 16，此时结果还在栈外。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 16,
+      "Tokens": [
+       "3",
+       "5",
+       "2",
+       "-",
+       "*",
+       "7",
+       "+",
+       "@"
+      ],
+      "TokenIndex": 6,
+      "Token": "+",
+      "Left": "9",
+      "Right": "7",
+      "Result": "16",
+      "Keys": [],
+      "LeftKey": "r4",
+      "RightKey": "5"
+     },
+     {
+      "Action": "pushResult",
+      "Values": [
+       "16"
+      ],
+      "Text": "把运算结果 16 压回栈，继续读下一个符号。",
+      "Edges": [],
+      "Focus": 0,
+      "Line": 25,
+      "Tokens": [
+       "3",
+       "5",
+       "2",
+       "-",
+       "*",
+       "7",
+       "+",
+       "@"
+      ],
+      "TokenIndex": 6,
+      "Token": "+",
+      "Left": "9",
+      "Right": "7",
+      "Result": "16",
+      "Keys": [
+       "r6"
+      ],
+      "LeftKey": "r4",
+      "RightKey": "5"
+     },
+     {
+      "Action": "output",
+      "Values": [
+       "16"
+      ],
+      "Text": "遇到 @，输出栈顶的 16。",
+      "Edges": [],
+      "Focus": 0,
+      "Line": 26,
+      "Tokens": [
+       "3",
+       "5",
+       "2",
+       "-",
+       "*",
+       "7",
+       "+",
+       "@"
+      ],
+      "TokenIndex": 7,
+      "Token": "@",
+      "Left": "",
+      "Right": "",
+      "Result": "",
+      "Keys": [
+       "r6"
+      ],
+      "LeftKey": null,
+      "RightKey": null
+     }
+    ]
+   },
+   {
+    "Input": "10.28.30./*7.-@",
+    "Answer": "-7",
+    "Frames": [
+     {
+      "Action": "init",
+      "Values": [],
+      "Text": "从空栈开始。从左向右读，点号结束一个整数。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 1,
+      "Tokens": [
+       "10",
+       "28",
+       "30",
+       "/",
+       "*",
+       "7",
+       "-",
+       "@"
+      ],
+      "TokenIndex": -1,
+      "Token": "",
+      "Left": "",
+      "Right": "",
+      "Result": "",
+      "Keys": [],
+      "LeftKey": null,
+      "RightKey": null
+     },
+     {
+      "Action": "read",
+      "Values": [],
+      "Text": "读到完整的整数 10，下一步将它压入栈。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 7,
+      "Tokens": [
+       "10",
+       "28",
+       "30",
+       "/",
+       "*",
+       "7",
+       "-",
+       "@"
+      ],
+      "TokenIndex": 0,
+      "Token": "10",
+      "Left": "",
+      "Right": "",
+      "Result": "",
+      "Keys": [],
+      "LeftKey": null,
+      "RightKey": null
+     },
+     {
+      "Action": "push",
+      "Values": [
+       "10"
+      ],
+      "Text": "把 10 压入栈顶。",
+      "Edges": [],
+      "Focus": 0,
+      "Line": 8,
+      "Tokens": [
+       "10",
+       "28",
+       "30",
+       "/",
+       "*",
+       "7",
+       "-",
+       "@"
+      ],
+      "TokenIndex": 0,
+      "Token": "10",
+      "Left": "",
+      "Right": "",
+      "Result": "",
+      "Keys": [
+       "0"
+      ],
+      "LeftKey": null,
+      "RightKey": null
+     },
+     {
+      "Action": "read",
+      "Values": [
+       "10"
+      ],
+      "Text": "读到完整的整数 28，下一步将它压入栈。",
+      "Edges": [],
+      "Focus": 0,
+      "Line": 7,
+      "Tokens": [
+       "10",
+       "28",
+       "30",
+       "/",
+       "*",
+       "7",
+       "-",
+       "@"
+      ],
+      "TokenIndex": 1,
+      "Token": "28",
+      "Left": "",
+      "Right": "",
+      "Result": "",
+      "Keys": [
+       "0"
+      ],
+      "LeftKey": null,
+      "RightKey": null
+     },
+     {
+      "Action": "push",
+      "Values": [
+       "10",
+       "28"
+      ],
+      "Text": "把 28 压入栈顶。",
+      "Edges": [],
+      "Focus": 1,
+      "Line": 8,
+      "Tokens": [
+       "10",
+       "28",
+       "30",
+       "/",
+       "*",
+       "7",
+       "-",
+       "@"
+      ],
+      "TokenIndex": 1,
+      "Token": "28",
+      "Left": "",
+      "Right": "",
+      "Result": "",
+      "Keys": [
+       "0",
+       "1"
+      ],
+      "LeftKey": null,
+      "RightKey": null
+     },
+     {
+      "Action": "read",
+      "Values": [
+       "10",
+       "28"
+      ],
+      "Text": "读到完整的整数 30，下一步将它压入栈。",
+      "Edges": [],
+      "Focus": 1,
+      "Line": 7,
+      "Tokens": [
+       "10",
+       "28",
+       "30",
+       "/",
+       "*",
+       "7",
+       "-",
+       "@"
+      ],
+      "TokenIndex": 2,
+      "Token": "30",
+      "Left": "",
+      "Right": "",
+      "Result": "",
+      "Keys": [
+       "0",
+       "1"
+      ],
+      "LeftKey": null,
+      "RightKey": null
+     },
+     {
+      "Action": "push",
+      "Values": [
+       "10",
+       "28",
+       "30"
+      ],
+      "Text": "把 30 压入栈顶。",
+      "Edges": [],
+      "Focus": 2,
+      "Line": 8,
+      "Tokens": [
+       "10",
+       "28",
+       "30",
+       "/",
+       "*",
+       "7",
+       "-",
+       "@"
+      ],
+      "TokenIndex": 2,
+      "Token": "30",
+      "Left": "",
+      "Right": "",
+      "Result": "",
+      "Keys": [
+       "0",
+       "1",
+       "2"
+      ],
+      "LeftKey": null,
+      "RightKey": null
+     },
+     {
+      "Action": "popRight",
+      "Values": [
+       "10",
+       "28"
+      ],
+      "Text": "遇到 /，先弹出 30，它是右操作数。",
+      "Edges": [],
+      "Focus": 1,
+      "Line": 13,
+      "Tokens": [
+       "10",
+       "28",
+       "30",
+       "/",
+       "*",
+       "7",
+       "-",
+       "@"
+      ],
+      "TokenIndex": 3,
+      "Token": "/",
+      "Left": "",
+      "Right": "30",
+      "Result": "",
+      "Keys": [
+       "0",
+       "1"
+      ],
+      "LeftKey": null,
+      "RightKey": "2"
+     },
+     {
+      "Action": "popLeft",
+      "Values": [
+       "10"
+      ],
+      "Text": "再弹出 28 作为左操作数，计算顺序为 28 / 30。",
+      "Edges": [],
+      "Focus": 0,
+      "Line": 14,
+      "Tokens": [
+       "10",
+       "28",
+       "30",
+       "/",
+       "*",
+       "7",
+       "-",
+       "@"
+      ],
+      "TokenIndex": 3,
+      "Token": "/",
+      "Left": "28",
+      "Right": "30",
+      "Result": "",
+      "Keys": [
+       "0"
+      ],
+      "LeftKey": "1",
+      "RightKey": "2"
+     },
+     {
+      "Action": "calculate",
+      "Values": [
+       "10"
+      ],
+      "Text": "28 / 30 得到 0，此时结果还在栈外。",
+      "Edges": [],
+      "Focus": 0,
+      "Line": 23,
+      "Tokens": [
+       "10",
+       "28",
+       "30",
+       "/",
+       "*",
+       "7",
+       "-",
+       "@"
+      ],
+      "TokenIndex": 3,
+      "Token": "/",
+      "Left": "28",
+      "Right": "30",
+      "Result": "0",
+      "Keys": [
+       "0"
+      ],
+      "LeftKey": "1",
+      "RightKey": "2"
+     },
+     {
+      "Action": "pushResult",
+      "Values": [
+       "10",
+       "0"
+      ],
+      "Text": "把运算结果 0 压回栈，继续读下一个符号。",
+      "Edges": [],
+      "Focus": 1,
+      "Line": 25,
+      "Tokens": [
+       "10",
+       "28",
+       "30",
+       "/",
+       "*",
+       "7",
+       "-",
+       "@"
+      ],
+      "TokenIndex": 3,
+      "Token": "/",
+      "Left": "28",
+      "Right": "30",
+      "Result": "0",
+      "Keys": [
+       "0",
+       "r3"
+      ],
+      "LeftKey": "1",
+      "RightKey": "2"
+     },
+     {
+      "Action": "popRight",
+      "Values": [
+       "10"
+      ],
+      "Text": "遇到 *，先弹出 0，它是右操作数。",
+      "Edges": [],
+      "Focus": 0,
+      "Line": 13,
+      "Tokens": [
+       "10",
+       "28",
+       "30",
+       "/",
+       "*",
+       "7",
+       "-",
+       "@"
+      ],
+      "TokenIndex": 4,
+      "Token": "*",
+      "Left": "",
+      "Right": "0",
+      "Result": "",
+      "Keys": [
+       "0"
+      ],
+      "LeftKey": null,
+      "RightKey": "r3"
+     },
+     {
+      "Action": "popLeft",
+      "Values": [],
+      "Text": "再弹出 10 作为左操作数，计算顺序为 10 * 0。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 14,
+      "Tokens": [
+       "10",
+       "28",
+       "30",
+       "/",
+       "*",
+       "7",
+       "-",
+       "@"
+      ],
+      "TokenIndex": 4,
+      "Token": "*",
+      "Left": "10",
+      "Right": "0",
+      "Result": "",
+      "Keys": [],
+      "LeftKey": "0",
+      "RightKey": "r3"
+     },
+     {
+      "Action": "calculate",
+      "Values": [],
+      "Text": "10 * 0 得到 0，此时结果还在栈外。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 20,
+      "Tokens": [
+       "10",
+       "28",
+       "30",
+       "/",
+       "*",
+       "7",
+       "-",
+       "@"
+      ],
+      "TokenIndex": 4,
+      "Token": "*",
+      "Left": "10",
+      "Right": "0",
+      "Result": "0",
+      "Keys": [],
+      "LeftKey": "0",
+      "RightKey": "r3"
+     },
+     {
+      "Action": "pushResult",
+      "Values": [
+       "0"
+      ],
+      "Text": "把运算结果 0 压回栈，继续读下一个符号。",
+      "Edges": [],
+      "Focus": 0,
+      "Line": 25,
+      "Tokens": [
+       "10",
+       "28",
+       "30",
+       "/",
+       "*",
+       "7",
+       "-",
+       "@"
+      ],
+      "TokenIndex": 4,
+      "Token": "*",
+      "Left": "10",
+      "Right": "0",
+      "Result": "0",
+      "Keys": [
+       "r4"
+      ],
+      "LeftKey": "0",
+      "RightKey": "r3"
+     },
+     {
+      "Action": "read",
+      "Values": [
+       "0"
+      ],
+      "Text": "读到完整的整数 7，下一步将它压入栈。",
+      "Edges": [],
+      "Focus": 0,
+      "Line": 7,
+      "Tokens": [
+       "10",
+       "28",
+       "30",
+       "/",
+       "*",
+       "7",
+       "-",
+       "@"
+      ],
+      "TokenIndex": 5,
+      "Token": "7",
+      "Left": "",
+      "Right": "",
+      "Result": "",
+      "Keys": [
+       "r4"
+      ],
+      "LeftKey": null,
+      "RightKey": null
+     },
+     {
+      "Action": "push",
+      "Values": [
+       "0",
+       "7"
+      ],
+      "Text": "把 7 压入栈顶。",
+      "Edges": [],
+      "Focus": 1,
+      "Line": 8,
+      "Tokens": [
+       "10",
+       "28",
+       "30",
+       "/",
+       "*",
+       "7",
+       "-",
+       "@"
+      ],
+      "TokenIndex": 5,
+      "Token": "7",
+      "Left": "",
+      "Right": "",
+      "Result": "",
+      "Keys": [
+       "r4",
+       "5"
+      ],
+      "LeftKey": null,
+      "RightKey": null
+     },
+     {
+      "Action": "popRight",
+      "Values": [
+       "0"
+      ],
+      "Text": "遇到 -，先弹出 7，它是右操作数。",
+      "Edges": [],
+      "Focus": 0,
+      "Line": 13,
+      "Tokens": [
+       "10",
+       "28",
+       "30",
+       "/",
+       "*",
+       "7",
+       "-",
+       "@"
+      ],
+      "TokenIndex": 6,
+      "Token": "-",
+      "Left": "",
+      "Right": "7",
+      "Result": "",
+      "Keys": [
+       "r4"
+      ],
+      "LeftKey": null,
+      "RightKey": "5"
+     },
+     {
+      "Action": "popLeft",
+      "Values": [],
+      "Text": "再弹出 0 作为左操作数，计算顺序为 0 - 7。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 14,
+      "Tokens": [
+       "10",
+       "28",
+       "30",
+       "/",
+       "*",
+       "7",
+       "-",
+       "@"
+      ],
+      "TokenIndex": 6,
+      "Token": "-",
+      "Left": "0",
+      "Right": "7",
+      "Result": "",
+      "Keys": [],
+      "LeftKey": "r4",
+      "RightKey": "5"
+     },
+     {
+      "Action": "calculate",
+      "Values": [],
+      "Text": "0 - 7 得到 -7，此时结果还在栈外。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 18,
+      "Tokens": [
+       "10",
+       "28",
+       "30",
+       "/",
+       "*",
+       "7",
+       "-",
+       "@"
+      ],
+      "TokenIndex": 6,
+      "Token": "-",
+      "Left": "0",
+      "Right": "7",
+      "Result": "-7",
+      "Keys": [],
+      "LeftKey": "r4",
+      "RightKey": "5"
+     },
+     {
+      "Action": "pushResult",
+      "Values": [
+       "-7"
+      ],
+      "Text": "把运算结果 -7 压回栈，继续读下一个符号。",
+      "Edges": [],
+      "Focus": 0,
+      "Line": 25,
+      "Tokens": [
+       "10",
+       "28",
+       "30",
+       "/",
+       "*",
+       "7",
+       "-",
+       "@"
+      ],
+      "TokenIndex": 6,
+      "Token": "-",
+      "Left": "0",
+      "Right": "7",
+      "Result": "-7",
+      "Keys": [
+       "r6"
+      ],
+      "LeftKey": "r4",
+      "RightKey": "5"
+     },
+     {
+      "Action": "output",
+      "Values": [
+       "-7"
+      ],
+      "Text": "遇到 @，输出栈顶的 -7。",
+      "Edges": [],
+      "Focus": 0,
+      "Line": 26,
+      "Tokens": [
+       "10",
+       "28",
+       "30",
+       "/",
+       "*",
+       "7",
+       "-",
+       "@"
+      ],
+      "TokenIndex": 7,
+      "Token": "@",
+      "Left": "",
+      "Right": "",
+      "Result": "",
+      "Keys": [
+       "r6"
+      ],
+      "LeftKey": null,
+      "RightKey": null
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "Id": "P1981",
+  "Title": "[NOIP 2013 普及组] 表达式求值",
+  "Brief": "计算由非负整数、加号和乘号组成的式子，输出结果的末四位数值。",
+  "Why": "先累计每一段连乘，再把各段相加；每步模 10000 即可控制数值大小。",
+  "Code": "def P1981(text):\n    total = 0\n    for term in text.strip().split('+'):\n        product = 1\n        for x in map(int, term.split('*')):\n            product = product * x % 10000\n        total = (total + product) % 10000\n    return str(total)",
+  "Cases": [
+   {
+    "Input": "1+1*3+4",
+    "Answer": "8",
+    "Frames": [
+     {
+      "Action": "init",
+      "Values": [
+       "0"
+      ],
+      "Text": "累计和从 0 开始。先计算每一段连乘，再合入总和。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 1
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "0",
+       "1"
+      ],
+      "Text": "先处理乘法项，已完成的和为 0，当前乘积为 1",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 5
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1"
+      ],
+      "Text": "该乘法项结束，合入总和 1",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 6
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "1"
+      ],
+      "Text": "先处理乘法项，已完成的和为 1，当前乘积为 1",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 5
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "3"
+      ],
+      "Text": "先处理乘法项，已完成的和为 1，当前乘积为 3",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 5
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "4"
+      ],
+      "Text": "该乘法项结束，合入总和 4",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 6
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "4",
+       "4"
+      ],
+      "Text": "先处理乘法项，已完成的和为 4，当前乘积为 4",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 5
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "8"
+      ],
+      "Text": "该乘法项结束，合入总和 8",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 6
+     },
+     {
+      "Action": "output",
+      "Values": [
+       "8"
+      ],
+      "Text": "执行结束，输出 8。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 7
+     }
+    ]
+   },
+   {
+    "Input": "1+1234567890*1",
+    "Answer": "7891",
+    "Frames": [
+     {
+      "Action": "init",
+      "Values": [
+       "0"
+      ],
+      "Text": "累计和从 0 开始。先计算每一段连乘，再合入总和。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 1
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "0",
+       "1"
+      ],
+      "Text": "先处理乘法项，已完成的和为 0，当前乘积为 1",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 5
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1"
+      ],
+      "Text": "该乘法项结束，合入总和 1",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 6
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "7890"
+      ],
+      "Text": "先处理乘法项，已完成的和为 1，当前乘积为 7890",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 5
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "7890"
+      ],
+      "Text": "先处理乘法项，已完成的和为 1，当前乘积为 7890",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 5
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "7891"
+      ],
+      "Text": "该乘法项结束，合入总和 7891",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 6
+     },
+     {
+      "Action": "output",
+      "Values": [
+       "7891"
+      ],
+      "Text": "执行结束，输出 7891。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 7
+     }
+    ]
+   },
+   {
+    "Input": "1+1000000003*1",
+    "Answer": "4",
+    "Frames": [
+     {
+      "Action": "init",
+      "Values": [
+       "0"
+      ],
+      "Text": "累计和从 0 开始。先计算每一段连乘，再合入总和。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 1
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "0",
+       "1"
+      ],
+      "Text": "先处理乘法项，已完成的和为 0，当前乘积为 1",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 5
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1"
+      ],
+      "Text": "该乘法项结束，合入总和 1",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 6
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "3"
+      ],
+      "Text": "先处理乘法项，已完成的和为 1，当前乘积为 3",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 5
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "3"
+      ],
+      "Text": "先处理乘法项，已完成的和为 1，当前乘积为 3",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 5
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "4"
+      ],
+      "Text": "该乘法项结束，合入总和 4",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 6
+     },
+     {
+      "Action": "output",
+      "Values": [
+       "4"
+      ],
+      "Text": "执行结束，输出 4。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 7
+     }
+    ]
+   }
+  ],
+  "Listings": {
+   "C": {
+    "Code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <limits.h>\n\nint main(void) {\n    int total = 0, product = 1, number = 0;\n    for (;;) {\n        int ch = getchar();\n        if (ch >= '0' && ch <= '9') {\n            number = (number * 10 + ch - '0') % 10000;\n            continue;\n        }\n        product = product * number % 10000;\n        number = 0;\n        if (ch == '*') continue;\n        total = (total + product) % 10000;\n        product = 1;\n        if (ch != '+') break;\n    }\n    printf(\"%lld\", (long long)(total));\n    putchar('\\n');\n    return 0;\n}",
+    "Lines": {
+     "1": 6,
+     "5": 13,
+     "6": 16,
+     "7": 20
+    }
+   },
+   "C++": {
+    "Code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int total = 0, product = 1, number = 0;\n    for (;;) {\n        int ch = cin.get();\n        if (ch >= '0' && ch <= '9') {\n            number = (number * 10 + ch - '0') % 10000;\n            continue;\n        }\n        product = product * number % 10000;\n        number = 0;\n        if (ch == '*') continue;\n        total = (total + product) % 10000;\n        product = 1;\n        if (ch != '+') break;\n    }\n    cout << (total);\n    cout << '\\n';\n    return 0;\n}",
+    "Lines": {
+     "1": 6,
+     "5": 13,
+     "6": 16,
+     "7": 20
+    }
+   },
+   "Java": {
+    "Code": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n\n    static final PrintWriter out = new PrintWriter(new BufferedWriter(new OutputStreamWriter(System.out)));\n\n    public static void main(String[] args) throws Exception {\n        BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));\n        int total = 0, product = 1, number = 0;\n        for (;;) {\n            int ch = reader.read();\n            if (ch >= '0' && ch <= '9') {\n                number = (number * 10 + ch - '0') % 10000;\n                continue;\n            }\n            product = product * number % 10000;\n            number = 0;\n            if (ch == '*') continue;\n            total = (total + product) % 10000;\n            product = 1;\n            if (ch != '+') break;\n        }\n        out.print(total);\n        out.println();\n        out.flush();\n    }\n}",
+    "Lines": {
+     "1": 9,
+     "5": 16,
+     "6": 19,
+     "7": 23
+    }
+   }
+  }
+ },
+ {
+  "Id": "P1427",
+  "Title": "小鱼的数字游戏",
+  "Brief": "读取正整数直到零，将零之前的记录按相反顺序输出。",
+  "Why": "读入阶段追加，输出阶段从尾部取走。零只作终止符，不进入答案。",
+  "Code": "def P1427(text):\n    stack = []\n    for x in map(int, text.split()):\n        if x == 0:\n            break\n        stack.append(x)\n    ans = []\n    while stack:\n        ans.append(stack.pop())\n    return ' '.join(map(str, ans))",
+  "Cases": [
+   {
+    "Input": "3 65 23 5 34 1 30 0",
+    "Answer": "30 1 34 5 23 65 3",
+    "Frames": [
+     {
+      "Action": "init",
+      "Values": [],
+      "Text": "先从左到右读整数，遇到 0 停止入栈。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 1
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "3"
+      ],
+      "Text": "读入 3，零为终止标志",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 5
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "3",
+       "65"
+      ],
+      "Text": "读入 65，零为终止标志",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 5
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "3",
+       "65",
+       "23"
+      ],
+      "Text": "读入 23，零为终止标志",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 5
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "3",
+       "65",
+       "23",
+       "5"
+      ],
+      "Text": "读入 5，零为终止标志",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 5
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "3",
+       "65",
+       "23",
+       "5",
+       "34"
+      ],
+      "Text": "读入 34，零为终止标志",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 5
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "3",
+       "65",
+       "23",
+       "5",
+       "34",
+       "1"
+      ],
+      "Text": "读入 1，零为终止标志",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 5
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "3",
+       "65",
+       "23",
+       "5",
+       "34",
+       "1",
+       "30"
+      ],
+      "Text": "读入 30，零为终止标志",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 5
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "3",
+       "65",
+       "23",
+       "5",
+       "34",
+       "1"
+      ],
+      "Text": "取栈顶，当前输出：30",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 8
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "3",
+       "65",
+       "23",
+       "5",
+       "34"
+      ],
+      "Text": "取栈顶，当前输出：30 1",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 8
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "3",
+       "65",
+       "23",
+       "5"
+      ],
+      "Text": "取栈顶，当前输出：30 1 34",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 8
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "3",
+       "65",
+       "23"
+      ],
+      "Text": "取栈顶，当前输出：30 1 34 5",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 8
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "3",
+       "65"
+      ],
+      "Text": "取栈顶，当前输出：30 1 34 5 23",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 8
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "3"
+      ],
+      "Text": "取栈顶，当前输出：30 1 34 5 23 65",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 8
+     },
+     {
+      "Action": "step",
+      "Values": [],
+      "Text": "取栈顶，当前输出：30 1 34 5 23 65 3",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 8
+     },
+     {
+      "Action": "output",
+      "Values": [],
+      "Text": "执行结束，输出 30 1 34 5 23 65 3。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 9
+     }
+    ]
+   }
+  ],
+  "Listings": {
+   "C": {
+    "Code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <limits.h>\n\nstatic int nextInt(void) {\n    int value;\n    if (scanf(\"%d\", &value) != 1) exit(1);\n    return value;\n}\n\nint main(void) {\n    int *stack = calloc(101, sizeof(*stack));\n    int size = 0;\n    for (int x = nextInt(); x != 0; x = nextInt()) {\n        stack[size++] = x;\n    }\n    while (size > 0) {\n        int x = stack[--size];\n        printf(\"%lld\", (long long)(x));\n        if (size > 0) putchar(' ');\n    }\n    putchar('\\n');\n    return 0;\n}",
+    "Lines": {
+     "1": 12,
+     "5": 15,
+     "8": 18,
+     "9": 19
+    }
+   },
+   "C++": {
+    "Code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint nextInt() {\n    int value;\n    cin >> value;\n    return value;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    vector<int> stack(101);\n    int size = 0;\n    for (int x = nextInt(); x != 0; x = nextInt()) {\n        stack[size++] = x;\n    }\n    while (size > 0) {\n        int x = stack[--size];\n        cout << (x);\n        if (size > 0) cout << ' ';\n    }\n    cout << '\\n';\n    return 0;\n}",
+    "Lines": {
+     "1": 13,
+     "5": 16,
+     "8": 19,
+     "9": 20
+    }
+   },
+   "Java": {
+    "Code": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n\n    static final StreamTokenizer input = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));\n    static int nextInt() throws IOException {\n        input.nextToken();\n        return (int)input.nval;\n    }\n\n    static final PrintWriter out = new PrintWriter(new BufferedWriter(new OutputStreamWriter(System.out)));\n\n    public static void main(String[] args) throws Exception {\n        int[] stack = new int[101];\n        int size = 0;\n        for (int x = nextInt(); x != 0; x = nextInt()) {\n            stack[size++] = x;\n        }\n        while (size > 0) {\n            int x = stack[--size];\n            out.print(x);\n            if (size > 0) out.print(' ');\n        }\n        out.println();\n        out.flush();\n    }\n}",
+    "Lines": {
+     "1": 14,
+     "5": 17,
+     "8": 20,
+     "9": 21
+    }
+   }
+  }
+ },
+ {
+  "Id": "P1115",
+  "Title": "最大子段和",
+  "Brief": "在给定的整数序列中选一个非空连续区间，使其和最大。",
+  "Why": "维护必须以当前位置结尾的最优和。更新时选重新开始或延长上一个区间；全负输入也必须选一项。",
+  "Code": "def P1115(text):\n    n, *arr = map(int, text.split())\n    best = end = arr[0]\n    for x in arr[1:]:\n        end = max(x, end + x)\n        best = max(best, end)\n    return str(best)",
+  "Cases": [
+   {
+    "Input": "7\n2 -4 3 -1 2 -4 3",
+    "Answer": "4",
+    "Frames": [
+     {
+      "Action": "init",
+      "Values": [
+       "2",
+       "2"
+      ],
+      "Text": "第一项 2 同时初始化局部最优和全局最优。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 2
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "-2",
+       "2"
+      ],
+      "Text": "读入 -4；左格为必须在此结尾的和，右格为全局最优",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 5
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "3",
+       "3"
+      ],
+      "Text": "读入 3；左格为必须在此结尾的和，右格为全局最优",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 5
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "2",
+       "3"
+      ],
+      "Text": "读入 -1；左格为必须在此结尾的和，右格为全局最优",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 5
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "4",
+       "4"
+      ],
+      "Text": "读入 2；左格为必须在此结尾的和，右格为全局最优",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 5
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "0",
+       "4"
+      ],
+      "Text": "读入 -4；左格为必须在此结尾的和，右格为全局最优",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 5
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "3",
+       "4"
+      ],
+      "Text": "读入 3；左格为必须在此结尾的和，右格为全局最优",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 5
+     },
+     {
+      "Action": "output",
+      "Values": [
+       "3",
+       "4"
+      ],
+      "Text": "执行结束，输出 4。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 6
+     }
+    ]
+   }
+  ],
+  "Listings": {
+   "C": {
+    "Code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <limits.h>\n\nstatic int nextInt(void) {\n    int value;\n    if (scanf(\"%d\", &value) != 1) exit(1);\n    return value;\n}\n\nint main(void) {\n    int n = nextInt();\n    long long end = nextInt(), best = end;\n    for (int i = 1; i < n; i++) {\n        int x = nextInt();\n        end = end > 0 ? end + x : x;\n        if (end > best) best = end;\n    }\n    printf(\"%lld\", (long long)(best));\n    putchar('\\n');\n    return 0;\n}",
+    "Lines": {
+     "2": 13,
+     "5": 17,
+     "6": 19
+    }
+   },
+   "C++": {
+    "Code": "#include <iostream>\nusing namespace std;\n\nint nextInt() {\n    int value;\n    cin >> value;\n    return value;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n = nextInt();\n    long long end = nextInt(), best = end;\n    for (int i = 1; i < n; i++) {\n        int x = nextInt();\n        end = end > 0 ? end + x : x;\n        if (end > best) best = end;\n    }\n    cout << (best);\n    cout << '\\n';\n    return 0;\n}",
+    "Lines": {
+     "2": 13,
+     "5": 17,
+     "6": 19
+    }
+   },
+   "Java": {
+    "Code": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n\n    static final StreamTokenizer input = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));\n    static int nextInt() throws IOException {\n        input.nextToken();\n        return (int)input.nval;\n    }\n\n    static final PrintWriter out = new PrintWriter(new BufferedWriter(new OutputStreamWriter(System.out)));\n\n    public static void main(String[] args) throws Exception {\n        int n = nextInt();\n        long end = nextInt(), best = end;\n        for (int i = 1; i < n; i++) {\n            int x = nextInt();\n            end = end > 0 ? end + x : x;\n            if (end > best) best = end;\n        }\n        out.print(best);\n        out.println();\n        out.flush();\n    }\n}",
+    "Lines": {
+     "2": 15,
+     "5": 19,
+     "6": 21
+    }
+   }
+  }
+ },
+ {
+  "Id": "P1102",
+  "Title": "A-B 数对",
+  "Brief": "统计数组中满足 A−B=C 的数对，同值元素在不同位置分别计数。",
+  "Why": "固定 A 后，从频数表取得 A−C 出现的次数，将这些贡献累加。",
+  "Code": "from collections import Counter\n\ndef P1102(text):\n    n, c, *arr = map(int, text.split())\n    freq = Counter(arr)\n    ans = 0\n    for a in arr:\n        ans += freq[a - c]\n    return str(ans)",
+  "Cases": [
+   {
+    "Input": "4 1\n1 1 2 3",
+    "Answer": "3",
+    "Frames": [
+     {
+      "Action": "init",
+      "Values": [],
+      "Text": "已建立频数表，共 3 个不同值。累计数对为 0，接下来依次固定 A。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 5
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "0",
+       "0",
+       "0"
+      ],
+      "Text": "固定 A=1，查 B=0；出现次数就是新增数对数",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 7
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "0",
+       "0",
+       "0"
+      ],
+      "Text": "固定 A=1，查 B=0；出现次数就是新增数对数",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 7
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "2",
+       "1",
+       "2",
+       "2"
+      ],
+      "Text": "固定 A=2，查 B=1；出现次数就是新增数对数",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 7
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "3",
+       "2",
+       "1",
+       "3"
+      ],
+      "Text": "固定 A=3，查 B=2；出现次数就是新增数对数",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 7
+     },
+     {
+      "Action": "output",
+      "Values": [
+       "3",
+       "2",
+       "1",
+       "3"
+      ],
+      "Text": "执行结束，输出 3。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 8
+     }
+    ]
+   }
+  ],
+  "Listings": {
+   "C": {
+    "Code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <limits.h>\n\nstatic int nextInt(void) {\n    int value;\n    if (scanf(\"%d\", &value) != 1) exit(1);\n    return value;\n}\n\nint main(void) {\n    int n = nextInt(), difference = nextInt();\n    int *values = calloc(n, sizeof(*values));\n    int capacity = 1;\n    while (capacity < 2 * n) capacity *= 2;\n    int *keys = calloc(capacity, sizeof(*keys));\n    int *counts = calloc(capacity, sizeof(*counts));\n    for (int i = 0; i < n; i++) {\n        int x = nextInt();\n        values[i] = x;\n        unsigned slot = ((unsigned)x * 2654435761u) & (capacity - 1);\n        while (counts[slot] && keys[slot] != x) slot = (slot + 1) & (capacity - 1);\n        keys[slot] = x;\n        counts[slot]++;\n    }\n    long long answer = 0;\n    for (int i = 0; i < n; i++) {\n        long long key = (long long)values[i] - difference;\n        unsigned slot = ((unsigned)key * 2654435761u) & (capacity - 1);\n        while (counts[slot] && keys[slot] != key) slot = (slot + 1) & (capacity - 1);\n        answer += counts[slot];\n    }\n    printf(\"%lld\", (long long)(answer));\n    putchar('\\n');\n    return 0;\n}",
+    "Lines": {
+     "5": 26,
+     "7": 31,
+     "8": 33
+    }
+   },
+   "C++": {
+    "Code": "#include <iostream>\n#include <vector>\n#include <unordered_map>\nusing namespace std;\n\nint nextInt() {\n    int value;\n    cin >> value;\n    return value;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n = nextInt(), difference = nextInt();\n    vector<int> values(n);\n    unordered_map<long long, int> counts;\n    for (int i = 0; i < n; i++) {\n        int x = nextInt();\n        values[i] = x;\n        counts[x]++;\n    }\n    long long answer = 0;\n    for (int i = 0; i < n; i++) {\n        long long key = (long long)values[i] - difference;\n        answer += counts[key];\n    }\n    cout << (answer);\n    cout << '\\n';\n    return 0;\n}",
+    "Lines": {
+     "5": 22,
+     "7": 25,
+     "8": 27
+    }
+   },
+   "Java": {
+    "Code": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n\n    static final StreamTokenizer input = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));\n    static int nextInt() throws IOException {\n        input.nextToken();\n        return (int)input.nval;\n    }\n\n    static final PrintWriter out = new PrintWriter(new BufferedWriter(new OutputStreamWriter(System.out)));\n\n    public static void main(String[] args) throws Exception {\n        int n = nextInt(), difference = nextInt();\n        int[] values = new int[n];\n        Map<Long, Integer> counts = new HashMap<>();\n        for (int i = 0; i < n; i++) {\n            int x = nextInt();\n            values[i] = x;\n            counts.merge((long)x, 1, Integer::sum);\n        }\n        long answer = 0;\n        for (int i = 0; i < n; i++) {\n            long key = (long)values[i] - difference;\n            answer += counts.getOrDefault(key, 0);\n        }\n        out.print(answer);\n        out.println();\n        out.flush();\n    }\n}",
+    "Lines": {
+     "5": 22,
+     "7": 25,
+     "8": 27
+    }
+   }
+  }
+ },
+ {
+  "Id": "P3370",
+  "Title": "【模板】字符串哈希",
+  "Brief": "统计输入字符串中有多少个不同值。",
+  "Why": "以完整字符串作为集合的键。哈希值定位候选，完整键相等才去重。",
+  "Code": "def P3370(text):\n    lines = text.splitlines()\n    seen = set()\n    for word in lines[1:]:\n        seen.add(word)\n    return str(len(seen))",
+  "Cases": [
+   {
+    "Input": "5\nabc\naaaa\nabc\nabcc\n12345",
+    "Answer": "4",
+    "Frames": [
+     {
+      "Action": "init",
+      "Values": [],
+      "Text": "集合初始为空，逐个读入字符串并去重。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 2
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "abc"
+      ],
+      "Text": "插入 abc 后，不同字符串数为 1",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 4
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "aaaa",
+       "abc"
+      ],
+      "Text": "插入 aaaa 后，不同字符串数为 2",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 4
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "aaaa",
+       "abc"
+      ],
+      "Text": "插入 abc 后，不同字符串数为 2",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 4
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "aaaa",
+       "abc",
+       "abcc"
+      ],
+      "Text": "插入 abcc 后，不同字符串数为 3",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 4
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "12345",
+       "aaaa",
+       "abc",
+       "abcc"
+      ],
+      "Text": "插入 12345 后，不同字符串数为 4",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 4
+     },
+     {
+      "Action": "output",
+      "Values": [
+       "12345",
+       "aaaa",
+       "abc",
+       "abcc"
+      ],
+      "Text": "执行结束，输出 4。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 5
+     }
+    ]
+   }
+  ],
+  "Listings": {
+   "C": {
+    "Code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <limits.h>\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 1;\n    int capacity = 2 * n + 1;\n    char **table = calloc(capacity, sizeof(*table));\n    int distinct = 0;\n    for (int i = 0; i < n; i++) {\n        char word[1501];\n        scanf(\"%1500s\", word);\n        unsigned hash = 0;\n        for (int j = 0; word[j]; j++) hash = 31u * hash + (unsigned char)word[j];\n        unsigned slot = hash % capacity;\n        while (table[slot] && strcmp(table[slot], word) != 0) slot = (slot + 1) % capacity;\n        if (!table[slot]) {\n            table[slot] = malloc(strlen(word) + 1);\n            strcpy(table[slot], word);\n            distinct++;\n        }\n    }\n    printf(\"%lld\", (long long)(distinct));\n    putchar('\\n');\n    return 0;\n}",
+    "Lines": {
+     "2": 9,
+     "4": 20,
+     "5": 24
+    }
+   },
+   "C++": {
+    "Code": "#include <iostream>\n#include <string>\n#include <unordered_set>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    cin >> n;\n    unordered_set<string> seen;\n    for (int i = 0; i < n; i++) {\n        string word;\n        cin >> word;\n        seen.insert(word);\n    }\n    cout << (seen.size());\n    cout << '\\n';\n    return 0;\n}",
+    "Lines": {
+     "2": 10,
+     "4": 14,
+     "5": 16
+    }
+   },
+   "Java": {
+    "Code": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n\n    static final PrintWriter out = new PrintWriter(new BufferedWriter(new OutputStreamWriter(System.out)));\n\n    public static void main(String[] args) throws Exception {\n        BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));\n        int n = Integer.parseInt(reader.readLine().trim());\n        Set<String> seen = new HashSet<>();\n        for (int i = 0; i < n; i++) {\n            seen.add(reader.readLine().trim());\n        }\n        out.print(seen.size());\n        out.println();\n        out.flush();\n    }\n}",
+    "Lines": {
+     "2": 10,
+     "4": 12,
+     "5": 14
+    }
+   }
+  }
+ },
+ {
+  "Id": "P1177",
+  "Title": "【模板】排序",
+  "Brief": "把给定整数按非递减次序排列。",
+  "Why": "本题允许多种排序。本推演采用自底向上归并，观察宽度依次翻倍的有序段。",
+  "Code": "def P1177(text):\n    n, *a = map(int, text.split())\n    width = 1\n    while width < n:\n        for start in range(0, n, 2 * width):\n            mid, end = (min(n, start + width), min(n, start + 2 * width))\n            left, right = (a[start:mid], a[mid:end])\n            i = j = 0\n            out = []\n            while i < len(left) and j < len(right):\n                if left[i] <= right[j]:\n                    out.append(left[i])\n                    i += 1\n                else:\n                    out.append(right[j])\n                    j += 1\n            a[start:end] = out + left[i:] + right[j:]\n        width *= 2\n    return ' '.join(map(str, a))",
+  "Cases": [
+   {
+    "Input": "5\n4 2 4 5 1",
+    "Answer": "1 2 4 4 5",
+    "Frames": [
+     {
+      "Action": "init",
+      "Values": [
+       "4",
+       "2",
+       "4",
+       "5",
+       "1"
+      ],
+      "Text": "读入原数组。先把每个元素看作一个长度为 1 的有序段。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 1
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "2",
+       "4",
+       "4",
+       "5",
+       "1"
+      ],
+      "Text": "合并区间 [0, 1) 与 [1, 2)，相等时取左段",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 16
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "2",
+       "4",
+       "4",
+       "5",
+       "1"
+      ],
+      "Text": "合并区间 [2, 3) 与 [3, 4)，相等时取左段",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 16
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "2",
+       "4",
+       "4",
+       "5",
+       "1"
+      ],
+      "Text": "合并区间 [4, 5) 与 [5, 5)，相等时取左段",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 16
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "2",
+       "4",
+       "4",
+       "5",
+       "1"
+      ],
+      "Text": "合并区间 [0, 2) 与 [2, 4)，相等时取左段",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 16
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "2",
+       "4",
+       "4",
+       "5",
+       "1"
+      ],
+      "Text": "合并区间 [4, 5) 与 [5, 5)，相等时取左段",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 16
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "2",
+       "4",
+       "4",
+       "5"
+      ],
+      "Text": "合并区间 [0, 4) 与 [4, 5)，相等时取左段",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 16
+     },
+     {
+      "Action": "output",
+      "Values": [
+       "1",
+       "2",
+       "4",
+       "4",
+       "5"
+      ],
+      "Text": "执行结束，输出 1 2 4 4 5。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 18
+     }
+    ]
+   }
+  ],
+  "Listings": {
+   "C": {
+    "Code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <limits.h>\n\nstatic int nextInt(void) {\n    int value;\n    if (scanf(\"%d\", &value) != 1) exit(1);\n    return value;\n}\n\nint main(void) {\n    int n = nextInt();\n    int *a = calloc(n, sizeof(*a));\n    int *merged = calloc(n, sizeof(*merged));\n    for (int i = 0; i < n; i++) a[i] = nextInt();\n    for (int width = 1; width < n; width *= 2) {\n        for (int start = 0; start < n; start += 2 * width) {\n            int mid = start + width < n ? start + width : n;\n            int end = mid + width < n ? mid + width : n;\n            int i = start, j = mid;\n            for (int k = start; k < end; k++) {\n                if (j == end || (i < mid && a[i] <= a[j])) merged[k] = a[i++];\n                else merged[k] = a[j++];\n            }\n            for (int k = start; k < end; k++) a[k] = merged[k];\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        if (i > 0) putchar(' ');\n        printf(\"%lld\", (long long)(a[i]));\n    }\n    putchar('\\n');\n    return 0;\n}",
+    "Lines": {
+     "1": 13,
+     "16": 25,
+     "18": 30
+    }
+   },
+   "C++": {
+    "Code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint nextInt() {\n    int value;\n    cin >> value;\n    return value;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n = nextInt();\n    vector<int> a(n);\n    vector<int> merged(n);\n    for (int i = 0; i < n; i++) a[i] = nextInt();\n    for (int width = 1; width < n; width *= 2) {\n        for (int start = 0; start < n; start += 2 * width) {\n            int mid = start + width < n ? start + width : n;\n            int end = mid + width < n ? mid + width : n;\n            int i = start, j = mid;\n            for (int k = start; k < end; k++) {\n                if (j == end || (i < mid && a[i] <= a[j])) merged[k] = a[i++];\n                else merged[k] = a[j++];\n            }\n            for (int k = start; k < end; k++) a[k] = merged[k];\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        if (i > 0) cout << ' ';\n        cout << (a[i]);\n    }\n    cout << '\\n';\n    return 0;\n}",
+    "Lines": {
+     "1": 14,
+     "16": 26,
+     "18": 31
+    }
+   },
+   "Java": {
+    "Code": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n\n    static final StreamTokenizer input = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));\n    static int nextInt() throws IOException {\n        input.nextToken();\n        return (int)input.nval;\n    }\n\n    static final PrintWriter out = new PrintWriter(new BufferedWriter(new OutputStreamWriter(System.out)));\n\n    public static void main(String[] args) throws Exception {\n        int n = nextInt();\n        int[] a = new int[n];\n        int[] merged = new int[n];\n        for (int i = 0; i < n; i++) a[i] = nextInt();\n        for (int width = 1; width < n; width *= 2) {\n            for (int start = 0; start < n; start += 2 * width) {\n                int mid = start + width < n ? start + width : n;\n                int end = mid + width < n ? mid + width : n;\n                int i = start, j = mid;\n                for (int k = start; k < end; k++) {\n                    if (j == end || (i < mid && a[i] <= a[j])) merged[k] = a[i++];\n                    else merged[k] = a[j++];\n                }\n                for (int k = start; k < end; k++) a[k] = merged[k];\n            }\n        }\n        for (int i = 0; i < n; i++) {\n            if (i > 0) out.print(' ');\n            out.print(a[i]);\n        }\n        out.println();\n        out.flush();\n    }\n}",
+    "Lines": {
+     "1": 15,
+     "16": 27,
+     "18": 32
+    }
+   }
+  }
+ },
+ {
+  "Id": "P2249",
+  "Title": "【深基13.例1】查找",
+  "Brief": "对有序序列中的每次查询，输出该值第一次出现的位置，失败输出 −1。",
+  "Why": "查找第一个不小于目标的下标，再检查是否相等。最后换算为一基位序。",
+  "Code": "def P2249(text):\n    n, m, *numbers = map(int, text.split())\n    arr, queries = (numbers[:n], numbers[n:])\n    result = []\n    for x in queries:\n        lo, hi = (0, n)\n        while lo < hi:\n            mid = (lo + hi) // 2\n            if arr[mid] < x:\n                lo = mid + 1\n            else:\n                hi = mid\n        result.append(lo + 1 if lo < n and arr[lo] == x else -1)\n    return ' '.join(map(str, result))",
+  "Cases": [
+   {
+    "Input": "11 3\n1 3 3 3 5 7 9 11 13 15 15\n1 3 6",
+    "Answer": "1 2 -1",
+    "Frames": [
+     {
+      "Action": "init",
+      "Values": [
+       "1",
+       "3",
+       "3",
+       "3",
+       "5",
+       "7",
+       "9",
+       "11",
+       "13",
+       "15",
+       "15"
+      ],
+      "Text": "读入有序表，本组查询依次为 1、3、6。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 2
+     },
+     {
+      "Action": "search",
+      "Values": [
+       "1",
+       "3",
+       "3",
+       "3",
+       "5",
+       "7",
+       "9",
+       "11",
+       "13",
+       "15",
+       "15"
+      ],
+      "Text": "找 1，检查下标 5 的值 7，剩余半开区间 [0,5)",
+      "Edges": [],
+      "Focus": 5,
+      "Line": 11
+     },
+     {
+      "Action": "search",
+      "Values": [
+       "1",
+       "3",
+       "3",
+       "3",
+       "5",
+       "7",
+       "9",
+       "11",
+       "13",
+       "15",
+       "15"
+      ],
+      "Text": "找 1，检查下标 2 的值 3，剩余半开区间 [0,2)",
+      "Edges": [],
+      "Focus": 2,
+      "Line": 11
+     },
+     {
+      "Action": "search",
+      "Values": [
+       "1",
+       "3",
+       "3",
+       "3",
+       "5",
+       "7",
+       "9",
+       "11",
+       "13",
+       "15",
+       "15"
+      ],
+      "Text": "找 1，检查下标 1 的值 3，剩余半开区间 [0,1)",
+      "Edges": [],
+      "Focus": 1,
+      "Line": 11
+     },
+     {
+      "Action": "search",
+      "Values": [
+       "1",
+       "3",
+       "3",
+       "3",
+       "5",
+       "7",
+       "9",
+       "11",
+       "13",
+       "15",
+       "15"
+      ],
+      "Text": "找 1，检查下标 0 的值 1，剩余半开区间 [0,0)",
+      "Edges": [],
+      "Focus": 0,
+      "Line": 11
+     },
+     {
+      "Action": "report",
+      "Values": [
+       "1"
+      ],
+      "Text": "报告 1 的查询结果 1。位置从 1 起算，找不到时记为 −1。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 12
+     },
+     {
+      "Action": "search",
+      "Values": [
+       "1",
+       "3",
+       "3",
+       "3",
+       "5",
+       "7",
+       "9",
+       "11",
+       "13",
+       "15",
+       "15"
+      ],
+      "Text": "找 3，检查下标 5 的值 7，剩余半开区间 [0,5)",
+      "Edges": [],
+      "Focus": 5,
+      "Line": 11
+     },
+     {
+      "Action": "search",
+      "Values": [
+       "1",
+       "3",
+       "3",
+       "3",
+       "5",
+       "7",
+       "9",
+       "11",
+       "13",
+       "15",
+       "15"
+      ],
+      "Text": "找 3，检查下标 2 的值 3，剩余半开区间 [0,2)",
+      "Edges": [],
+      "Focus": 2,
+      "Line": 11
+     },
+     {
+      "Action": "search",
+      "Values": [
+       "1",
+       "3",
+       "3",
+       "3",
+       "5",
+       "7",
+       "9",
+       "11",
+       "13",
+       "15",
+       "15"
+      ],
+      "Text": "找 3，检查下标 1 的值 3，剩余半开区间 [0,1)",
+      "Edges": [],
+      "Focus": 1,
+      "Line": 11
+     },
+     {
+      "Action": "search",
+      "Values": [
+       "1",
+       "3",
+       "3",
+       "3",
+       "5",
+       "7",
+       "9",
+       "11",
+       "13",
+       "15",
+       "15"
+      ],
+      "Text": "找 3，检查下标 0 的值 1，剩余半开区间 [1,1)",
+      "Edges": [],
+      "Focus": 0,
+      "Line": 9
+     },
+     {
+      "Action": "report",
+      "Values": [
+       "1",
+       "2"
+      ],
+      "Text": "报告 3 的查询结果 2。位置从 1 起算，找不到时记为 −1。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 12
+     },
+     {
+      "Action": "search",
+      "Values": [
+       "1",
+       "3",
+       "3",
+       "3",
+       "5",
+       "7",
+       "9",
+       "11",
+       "13",
+       "15",
+       "15"
+      ],
+      "Text": "找 6，检查下标 5 的值 7，剩余半开区间 [0,5)",
+      "Edges": [],
+      "Focus": 5,
+      "Line": 11
+     },
+     {
+      "Action": "search",
+      "Values": [
+       "1",
+       "3",
+       "3",
+       "3",
+       "5",
+       "7",
+       "9",
+       "11",
+       "13",
+       "15",
+       "15"
+      ],
+      "Text": "找 6，检查下标 2 的值 3，剩余半开区间 [3,5)",
+      "Edges": [],
+      "Focus": 2,
+      "Line": 9
+     },
+     {
+      "Action": "search",
+      "Values": [
+       "1",
+       "3",
+       "3",
+       "3",
+       "5",
+       "7",
+       "9",
+       "11",
+       "13",
+       "15",
+       "15"
+      ],
+      "Text": "找 6，检查下标 4 的值 5，剩余半开区间 [5,5)",
+      "Edges": [],
+      "Focus": 4,
+      "Line": 9
+     },
+     {
+      "Action": "report",
+      "Values": [
+       "1",
+       "2",
+       "-1"
+      ],
+      "Text": "报告 6 的查询结果 -1。位置从 1 起算，找不到时记为 −1。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 12
+     },
+     {
+      "Action": "output",
+      "Values": [
+       "1",
+       "2",
+       "-1"
+      ],
+      "Text": "执行结束，输出 1 2 -1。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 13
+     }
+    ]
+   }
+  ],
+  "Listings": {
+   "C": {
+    "Code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <limits.h>\n\nstatic int nextInt(void) {\n    int value;\n    if (scanf(\"%d\", &value) != 1) exit(1);\n    return value;\n}\n\nint main(void) {\n    int n = nextInt(), queries = nextInt();\n    int *values = calloc(n, sizeof(*values));\n    for (int i = 0; i < n; i++) values[i] = nextInt();\n    for (int q = 0; q < queries; q++) {\n        int x = nextInt(), lo = 0, hi = n;\n        while (lo < hi) {\n            int mid = lo + (hi - lo) / 2;\n            if (values[mid] < x) {\n                lo = mid + 1;\n            } else {\n                hi = mid;\n            }\n        }\n        int answer = lo < n && values[lo] == x ? lo + 1 : -1;\n        if (q > 0) putchar(' ');\n        printf(\"%lld\", (long long)(answer));\n    }\n    putchar('\\n');\n    return 0;\n}",
+    "Lines": {
+     "2": 13,
+     "9": 20,
+     "11": 22,
+     "12": 25,
+     "13": 27
+    }
+   },
+   "C++": {
+    "Code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint nextInt() {\n    int value;\n    cin >> value;\n    return value;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n = nextInt(), queries = nextInt();\n    vector<int> values(n);\n    for (int i = 0; i < n; i++) values[i] = nextInt();\n    for (int q = 0; q < queries; q++) {\n        int x = nextInt(), lo = 0, hi = n;\n        while (lo < hi) {\n            int mid = lo + (hi - lo) / 2;\n            if (values[mid] < x) {\n                lo = mid + 1;\n            } else {\n                hi = mid;\n            }\n        }\n        int answer = lo < n && values[lo] == x ? lo + 1 : -1;\n        if (q > 0) cout << ' ';\n        cout << (answer);\n    }\n    cout << '\\n';\n    return 0;\n}",
+    "Lines": {
+     "2": 14,
+     "9": 21,
+     "11": 23,
+     "12": 26,
+     "13": 28
+    }
+   },
+   "Java": {
+    "Code": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n\n    static final StreamTokenizer input = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));\n    static int nextInt() throws IOException {\n        input.nextToken();\n        return (int)input.nval;\n    }\n\n    static final PrintWriter out = new PrintWriter(new BufferedWriter(new OutputStreamWriter(System.out)));\n\n    public static void main(String[] args) throws Exception {\n        int n = nextInt(), queries = nextInt();\n        int[] values = new int[n];\n        for (int i = 0; i < n; i++) values[i] = nextInt();\n        for (int q = 0; q < queries; q++) {\n            int x = nextInt(), lo = 0, hi = n;\n            while (lo < hi) {\n                int mid = lo + (hi - lo) / 2;\n                if (values[mid] < x) {\n                    lo = mid + 1;\n                } else {\n                    hi = mid;\n                }\n            }\n            int answer = lo < n && values[lo] == x ? lo + 1 : -1;\n            if (q > 0) out.print(' ');\n            out.print(answer);\n        }\n        out.println();\n        out.flush();\n    }\n}",
+    "Lines": {
+     "2": 15,
+     "9": 22,
+     "11": 24,
+     "12": 27,
+     "13": 29
+    }
+   }
+  }
+ },
+ {
+  "Id": "P1305",
+  "Title": "新二叉树",
+  "Brief": "根据每个节点及其左右孩子的记录，输出二叉树先序遍历。",
+  "Why": "把字符映到两个孩子。先记录根，依次递归左、右孩子，星号表示空。",
+  "Code": "def P1305(text):\n    data = text.split()\n    children = {row[0]: row[1:] for row in data[1:]}\n    root = data[1][0]\n    order = []\n\n    def visit(v):\n        if v == '*':\n            return\n        order.append(v)\n        for child in children[v]:\n            visit(child)\n    visit(root)\n    return ''.join(order)",
+  "Cases": [
+   {
+    "Input": "6\nabc\nbdi\ncj*\nd**\ni**\nj**",
+    "Answer": "abdicj",
+    "Frames": [
+     {
+      "Action": "init",
+      "Values": [
+       "a",
+       "b",
+       "c",
+       "d",
+       "i",
+       "j"
+      ],
+      "Text": "已根据记录连接左右孩子，接下来从根 a 先序遍历。",
+      "Edges": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        2,
+        5
+       ]
+      ],
+      "Focus": -1,
+      "Line": 3
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "a",
+       "b",
+       "c",
+       "d",
+       "i",
+       "j"
+      ],
+      "Text": "先访问根，当前输出 a",
+      "Edges": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        2,
+        5
+       ]
+      ],
+      "Focus": 0,
+      "Line": 9
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "a",
+       "b",
+       "c",
+       "d",
+       "i",
+       "j"
+      ],
+      "Text": "先访问根，当前输出 ab",
+      "Edges": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        2,
+        5
+       ]
+      ],
+      "Focus": 1,
+      "Line": 9
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "a",
+       "b",
+       "c",
+       "d",
+       "i",
+       "j"
+      ],
+      "Text": "先访问根，当前输出 abd",
+      "Edges": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        2,
+        5
+       ]
+      ],
+      "Focus": 3,
+      "Line": 9
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "a",
+       "b",
+       "c",
+       "d",
+       "i",
+       "j"
+      ],
+      "Text": "先访问根，当前输出 abdi",
+      "Edges": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        2,
+        5
+       ]
+      ],
+      "Focus": 4,
+      "Line": 9
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "a",
+       "b",
+       "c",
+       "d",
+       "i",
+       "j"
+      ],
+      "Text": "先访问根，当前输出 abdic",
+      "Edges": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        2,
+        5
+       ]
+      ],
+      "Focus": 2,
+      "Line": 9
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "a",
+       "b",
+       "c",
+       "d",
+       "i",
+       "j"
+      ],
+      "Text": "先访问根，当前输出 abdicj",
+      "Edges": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        2,
+        5
+       ]
+      ],
+      "Focus": 5,
+      "Line": 9
+     },
+     {
+      "Action": "output",
+      "Values": [
+       "a",
+       "b",
+       "c",
+       "d",
+       "i",
+       "j"
+      ],
+      "Text": "执行结束，输出 abdicj。",
+      "Edges": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        2,
+        5
+       ]
+      ],
+      "Focus": -1,
+      "Line": 13
+     }
+    ]
+   }
+  ],
+  "Listings": {
+   "C": {
+    "Code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <limits.h>\n\nstatic char leftChild[256], rightChild[256];\nstatic void visit(char node) {\n    if (node == '*') return;\n    putchar(node);\n    visit(leftChild[(int)node]);\n    visit(rightChild[(int)node]);\n}\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    char root = '*';\n    for (int i = 0; i < n; i++) {\n        char row[4];\n        scanf(\"%3s\", row);\n        if (i == 0) root = row[0];\n        leftChild[(int)row[0]] = row[1];\n        rightChild[(int)row[0]] = row[2];\n    }\n    visit(root);\n    putchar('\\n');\n    return 0;\n}",
+    "Lines": {
+     "3": 20,
+     "9": 8,
+     "13": 25
+    }
+   },
+   "C++": {
+    "Code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nstatic char leftChild[256], rightChild[256];\nstatic void visit(char node) {\n    if (node == '*') return;\n    cout << node;\n    visit(leftChild[(int)node]);\n    visit(rightChild[(int)node]);\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    cin >> n;\n    char root = '*';\n    for (int i = 0; i < n; i++) {\n        string row;\n        cin >> row;\n        if (i == 0) root = row[0];\n        leftChild[(int)row[0]] = row[1];\n        rightChild[(int)row[0]] = row[2];\n    }\n    visit(root);\n    cout << '\\n';\n    return 0;\n}",
+    "Lines": {
+     "3": 21,
+     "9": 7,
+     "13": 26
+    }
+   },
+   "Java": {
+    "Code": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n\n    static final PrintWriter out = new PrintWriter(new BufferedWriter(new OutputStreamWriter(System.out)));\n\n    static char[] leftChild = new char[256], rightChild = new char[256];\n    static void visit(char node) {\n        if (node == '*') return;\n        out.print(node);\n        visit(leftChild[(int)node]);\n        visit(rightChild[(int)node]);\n    }\n\n    public static void main(String[] args) throws Exception {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        char root = '*';\n        for (int i = 0; i < n; i++) {\n            char[] row = sc.next().toCharArray();\n            if (i == 0) root = row[0];\n            leftChild[(int)row[0]] = row[1];\n            rightChild[(int)row[0]] = row[2];\n        }\n        visit(root);\n        out.println();\n        out.flush();\n    }\n}",
+    "Lines": {
+     "3": 21,
+     "9": 10,
+     "13": 26
+    }
+   }
+  }
+ },
+ {
+  "Id": "P1030",
+  "Title": "[NOIP 2001 普及组] 求先序排列",
+  "Brief": "给出二叉树中序和后序遍历，求先序遍历。",
+  "Why": "后序最后一个字符定根，中序中根的位置决定两部分长度。分割后重复。",
+  "Code": "def P1030(text):\n    inorder, post = text.split()\n    result = []\n    children = {}\n\n    def build(mid, end, parent=None):\n        if not mid:\n            return\n        root = end[-1]\n        split = mid.index(root)\n        result.append(root)\n        children[root] = []\n        if parent:\n            children[parent].append(root)\n        build(mid[:split], end[:split], root)\n        build(mid[split + 1:], end[split:-1], root)\n    build(inorder, post)\n    return ''.join(result)",
+  "Cases": [
+   {
+    "Input": "BADC\nBDCA",
+    "Answer": "ABCD",
+    "Frames": [
+     {
+      "Action": "init",
+      "Values": [],
+      "Text": "中序为 BADC，后序为 BDCA。还没有建树，先看后序末项。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 3
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "A"
+      ],
+      "Text": "后序 BDCA 的末项是根 A；中序中左段为 B，右段为 DC",
+      "Edges": [],
+      "Focus": 0,
+      "Line": 12
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "A",
+       "B"
+      ],
+      "Text": "后序 B 的末项是根 B；中序中左段为 空，右段为 空",
+      "Edges": [
+       [
+        0,
+        1
+       ]
+      ],
+      "Focus": 1,
+      "Line": 13
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "A",
+       "B",
+       "C"
+      ],
+      "Text": "后序 DC 的末项是根 C；中序中左段为 D，右段为 空",
+      "Edges": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "Focus": 2,
+      "Line": 13
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ],
+      "Text": "后序 D 的末项是根 D；中序中左段为 空，右段为 空",
+      "Edges": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        2,
+        3
+       ]
+      ],
+      "Focus": 3,
+      "Line": 13
+     },
+     {
+      "Action": "output",
+      "Values": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ],
+      "Text": "执行结束，输出 ABCD。",
+      "Edges": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        2,
+        3
+       ]
+      ],
+      "Focus": -1,
+      "Line": 17
+     }
+    ]
+   }
+  ],
+  "Listings": {
+   "C": {
+    "Code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <limits.h>\n\nstatic char inorder[256], postorder[256];\nstatic void preorder(int start, int end, int last) {\n    if (start >= end) return;\n    char root = postorder[last];\n    int split = start;\n    while (inorder[split] != root) split++;\n    putchar(root);\n    preorder(start, split, last - (end - split));\n    preorder(split + 1, end, last - 1);\n}\n\nint main(void) {\n    scanf(\"%255s%255s\", inorder, postorder);\n    int n = (int)strlen(inorder);\n    preorder(0, n, n - 1);\n    putchar('\\n');\n    return 0;\n}",
+    "Lines": {
+     "3": 18,
+     "12": 11,
+     "13": 12,
+     "17": 20
+    }
+   },
+   "C++": {
+    "Code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nstatic string inorder, postorder;\nstatic void preorder(int start, int end, int last) {\n    if (start >= end) return;\n    char root = postorder[last];\n    int split = start;\n    while (inorder[split] != root) split++;\n    cout << root;\n    preorder(start, split, last - (end - split));\n    preorder(split + 1, end, last - 1);\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    cin >> inorder >> postorder;\n    int n = (int)inorder.size();\n    preorder(0, n, n - 1);\n    cout << '\\n';\n    return 0;\n}",
+    "Lines": {
+     "3": 19,
+     "12": 10,
+     "13": 11,
+     "17": 21
+    }
+   },
+   "Java": {
+    "Code": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n\n    static final PrintWriter out = new PrintWriter(new BufferedWriter(new OutputStreamWriter(System.out)));\n\n    static char[] inorder, postorder;\n    static void preorder(int start, int end, int last) {\n        if (start >= end) return;\n        char root = postorder[last];\n        int split = start;\n        while (inorder[split] != root) split++;\n        out.print(root);\n        preorder(start, split, last - (end - split));\n        preorder(split + 1, end, last - 1);\n    }\n\n    public static void main(String[] args) throws Exception {\n        Scanner sc = new Scanner(System.in);\n        inorder = sc.next().toCharArray();\n        postorder = sc.next().toCharArray();\n        int n = inorder.length;\n        preorder(0, n, n - 1);\n        out.println();\n        out.flush();\n    }\n}",
+    "Lines": {
+     "3": 22,
+     "12": 13,
+     "13": 14,
+     "17": 24
+    }
+   }
+  }
+ },
+ {
+  "Id": "P3378",
+  "Title": "【模板】堆",
+  "Brief": "依次执行插入、读取最小值和删除最小值三种操作。",
+  "Why": "只有操作 2 输出答案。观察堆的数组表示和父子关系，不把读取误作删除。",
+  "Code": "from heapq import heappop, heappush\n\ndef P3378(text):\n    heap, answer = ([], [])\n    for row in text.splitlines()[1:]:\n        op, *values = map(int, row.split())\n        if op == 1:\n            heappush(heap, values[0])\n        elif op == 2:\n            answer.append(str(heap[0]))\n        else:\n            heappop(heap)\n    return '\\n'.join(answer)",
+  "Cases": [
+   {
+    "Input": "5\n1 2\n1 5\n2\n3\n2",
+    "Answer": "2\n5",
+    "Frames": [
+     {
+      "Action": "init",
+      "Values": [],
+      "Text": "堆初始为空。读取或删除最小值时访问根节点。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 3
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "2"
+      ],
+      "Text": "插入并上浮",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 7
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "2",
+       "5"
+      ],
+      "Text": "插入并上浮",
+      "Edges": [
+       [
+        0,
+        1
+       ]
+      ],
+      "Focus": -1,
+      "Line": 7
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "2",
+       "5"
+      ],
+      "Text": "读取最小值，输出 2",
+      "Edges": [
+       [
+        0,
+        1
+       ]
+      ],
+      "Focus": -1,
+      "Line": 9
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "5"
+      ],
+      "Text": "移除根并恢复堆序",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 11
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "5"
+      ],
+      "Text": "读取最小值，输出 2 5",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 9
+     },
+     {
+      "Action": "output",
+      "Values": [
+       "5"
+      ],
+      "Text": "执行结束，输出 2 / 5。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 12
+     }
+    ]
+   }
+  ],
+  "Listings": {
+   "C": {
+    "Code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <limits.h>\n\nstatic int nextInt(void) {\n    int value;\n    if (scanf(\"%d\", &value) != 1) exit(1);\n    return value;\n}\n\nstatic long long *heap;\nstatic int size;\nstatic void push(long long value) {\n    int i = ++size;\n    while (i > 1 && heap[i / 2] > value) {\n        heap[i] = heap[i / 2];\n        i /= 2;\n    }\n    heap[i] = value;\n}\nstatic long long pop(void) {\n    long long first = heap[1], last = heap[size--];\n    int i = 1;\n    while (2 * i <= size) {\n        int child = 2 * i;\n        if (child < size && heap[child + 1] < heap[child]) child++;\n        if (last <= heap[child]) break;\n        heap[i] = heap[child];\n        i = child;\n    }\n    heap[i] = last;\n    return first;\n}\n\nint main(void) {\n    int n = nextInt();\n    heap = calloc(n + 1, sizeof(*heap));\n    for (int k = 0; k < n; k++) {\n        int op = nextInt();\n        if (op == 1) {\n            push(nextInt());\n        } else if (op == 2) {\n            printf(\"%lld\", (long long)(heap[1]));\n            putchar('\\n');\n        } else {\n            pop();\n        }\n    }\n    return 0;\n}",
+    "Lines": {
+     "3": 37,
+     "7": 41,
+     "9": 43,
+     "11": 46,
+     "12": 43
+    }
+   },
+   "C++": {
+    "Code": "#include <iostream>\n#include <vector>\n#include <queue>\n#include <functional>\nusing namespace std;\n\nint nextInt() {\n    int value;\n    cin >> value;\n    return value;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n = nextInt();\n    priority_queue<long long, vector<long long>, greater<long long>> heap;\n    for (int k = 0; k < n; k++) {\n        int op = nextInt();\n        if (op == 1) {\n            heap.push(nextInt());\n        } else if (op == 2) {\n            cout << (heap.top());\n            cout << '\\n';\n        } else {\n            heap.pop();\n        }\n    }\n    return 0;\n}",
+    "Lines": {
+     "3": 16,
+     "7": 20,
+     "9": 22,
+     "11": 25,
+     "12": 22
+    }
+   },
+   "Java": {
+    "Code": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n\n    static final StreamTokenizer input = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));\n    static int nextInt() throws IOException {\n        input.nextToken();\n        return (int)input.nval;\n    }\n\n    static final PrintWriter out = new PrintWriter(new BufferedWriter(new OutputStreamWriter(System.out)));\n\n    public static void main(String[] args) throws Exception {\n        int n = nextInt();\n        PriorityQueue<Long> heap = new PriorityQueue<>();\n        for (int k = 0; k < n; k++) {\n            int op = nextInt();\n            if (op == 1) {\n                heap.add((long)nextInt());\n            } else if (op == 2) {\n                out.print(heap.element());\n                out.println();\n            } else {\n                heap.remove();\n            }\n        }\n        out.flush();\n    }\n}",
+    "Lines": {
+     "3": 15,
+     "7": 19,
+     "9": 21,
+     "11": 24,
+     "12": 21
+    }
+   }
+  }
+ },
+ {
+  "Id": "P1090",
+  "Title": "[NOIP 2004 提高组] 合并果子",
+  "Brief": "反复合并两堆果子，每次消耗等于合并的总重量，求最小消耗。",
+  "Why": "每轮合并最轻两堆。小根堆维护候选，累计新堆重量即最优代价。",
+  "Code": "from heapq import heapify, heappop, heappush\n\ndef P1090(text):\n    n, *heap = map(int, text.split())\n    heapify(heap)\n    cost = 0\n    while len(heap) > 1:\n        a, b = (heappop(heap), heappop(heap))\n        cost += a + b\n        heappush(heap, a + b)\n    return str(cost)",
+  "Cases": [
+   {
+    "Input": "3 \n1 2 9",
+    "Answer": "15",
+    "Frames": [
+     {
+      "Action": "init",
+      "Values": [
+       "1",
+       "2",
+       "9"
+      ],
+      "Text": "按初始重量建立小根堆，根是当前最轻的一堆。",
+      "Edges": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "Focus": -1,
+      "Line": 4
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "3",
+       "9"
+      ],
+      "Text": "合并 1 与 2，本次代价 3，累计 3",
+      "Edges": [
+       [
+        0,
+        1
+       ]
+      ],
+      "Focus": -1,
+      "Line": 9
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "12"
+      ],
+      "Text": "合并 3 与 9，本次代价 12，累计 15",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 9
+     },
+     {
+      "Action": "output",
+      "Values": [
+       "12"
+      ],
+      "Text": "执行结束，输出 15。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 10
+     }
+    ]
+   }
+  ],
+  "Listings": {
+   "C": {
+    "Code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <limits.h>\n\nstatic int nextInt(void) {\n    int value;\n    if (scanf(\"%d\", &value) != 1) exit(1);\n    return value;\n}\n\nstatic long long *heap;\nstatic int size;\nstatic void push(long long value) {\n    int i = ++size;\n    while (i > 1 && heap[i / 2] > value) {\n        heap[i] = heap[i / 2];\n        i /= 2;\n    }\n    heap[i] = value;\n}\nstatic long long pop(void) {\n    long long first = heap[1], last = heap[size--];\n    int i = 1;\n    while (2 * i <= size) {\n        int child = 2 * i;\n        if (child < size && heap[child + 1] < heap[child]) child++;\n        if (last <= heap[child]) break;\n        heap[i] = heap[child];\n        i = child;\n    }\n    heap[i] = last;\n    return first;\n}\n\nint main(void) {\n    int n = nextInt();\n    heap = calloc(n + 1, sizeof(*heap));\n    for (int i = 0; i < n; i++) push(nextInt());\n    long long cost = 0;\n    while (size > 1) {\n        long long a = pop();\n        long long b = pop();\n        cost += a + b;\n        push(a + b);\n    }\n    printf(\"%lld\", (long long)(cost));\n    putchar('\\n');\n    return 0;\n}",
+    "Lines": {
+     "4": 38,
+     "9": 44,
+     "10": 46
+    }
+   },
+   "C++": {
+    "Code": "#include <iostream>\n#include <vector>\n#include <queue>\n#include <functional>\nusing namespace std;\n\nint nextInt() {\n    int value;\n    cin >> value;\n    return value;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n = nextInt();\n    priority_queue<long long, vector<long long>, greater<long long>> heap;\n    for (int i = 0; i < n; i++) heap.push(nextInt());\n    long long cost = 0;\n    while (heap.size() > 1) {\n        long long a = heap.top();\n        heap.pop();\n        long long b = heap.top();\n        heap.pop();\n        cost += a + b;\n        heap.push(a + b);\n    }\n    cout << (cost);\n    cout << '\\n';\n    return 0;\n}",
+    "Lines": {
+     "4": 17,
+     "9": 25,
+     "10": 27
+    }
+   },
+   "Java": {
+    "Code": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n\n    static final StreamTokenizer input = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));\n    static int nextInt() throws IOException {\n        input.nextToken();\n        return (int)input.nval;\n    }\n\n    static final PrintWriter out = new PrintWriter(new BufferedWriter(new OutputStreamWriter(System.out)));\n\n    public static void main(String[] args) throws Exception {\n        int n = nextInt();\n        PriorityQueue<Long> heap = new PriorityQueue<>();\n        for (int i = 0; i < n; i++) heap.add((long)nextInt());\n        long cost = 0;\n        while (heap.size() > 1) {\n            long a = heap.remove();\n            long b = heap.remove();\n            cost += a + b;\n            heap.add(a + b);\n        }\n        out.print(cost);\n        out.println();\n        out.flush();\n    }\n}",
+    "Lines": {
+     "4": 16,
+     "9": 22,
+     "10": 24
+    }
+   }
+  }
+ },
+ {
+  "Id": "P3367",
+  "Title": "【模板】并查集",
+  "Brief": "维护若干集合，执行合并并判断两个编号是否属于同一集合。",
+  "Why": "找两个代表元。合并连根，查询比较根。图中的箭头表示当前父引用。",
+  "Code": "def P3367(text):\n    rows = text.splitlines()\n    n, m = map(int, rows[0].split())\n    parent = list(range(n + 1))\n    ans = []\n\n    def find(x):\n        while x != parent[x]:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n    for row in rows[1:]:\n        op, a, b = map(int, row.split())\n        x, y = (find(a), find(b))\n        if op == 1:\n            parent[x] = y\n        else:\n            ans.append('Y' if x == y else 'N')\n    return '\\n'.join(ans)",
+  "Cases": [
+   {
+    "Input": "4 7\n2 1 2\n1 1 2\n2 1 2\n1 3 4\n2 1 4\n1 2 3\n2 1 4",
+    "Answer": "N\nY\nN\nY",
+    "Frames": [
+     {
+      "Action": "init",
+      "Values": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "Text": "每个编号起初都是自己的代表元。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 3
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "Text": "查询 1 和 2；当前输出 N",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 17
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "Text": "合并 1 和 2；当前输出 N",
+      "Edges": [
+       [
+        0,
+        1
+       ]
+      ],
+      "Focus": -1,
+      "Line": 15
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "Text": "查询 1 和 2；当前输出 N Y",
+      "Edges": [
+       [
+        0,
+        1
+       ]
+      ],
+      "Focus": -1,
+      "Line": 17
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "Text": "合并 3 和 4；当前输出 N Y",
+      "Edges": [
+       [
+        0,
+        1
+       ],
+       [
+        2,
+        3
+       ]
+      ],
+      "Focus": -1,
+      "Line": 15
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "Text": "查询 1 和 4；当前输出 N Y N",
+      "Edges": [
+       [
+        0,
+        1
+       ],
+       [
+        2,
+        3
+       ]
+      ],
+      "Focus": -1,
+      "Line": 17
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "Text": "合并 2 和 3；当前输出 N Y N",
+      "Edges": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        2,
+        3
+       ]
+      ],
+      "Focus": -1,
+      "Line": 15
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "Text": "查询 1 和 4；当前输出 N Y N Y",
+      "Edges": [
+       [
+        0,
+        3
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        2,
+        3
+       ]
+      ],
+      "Focus": -1,
+      "Line": 17
+     },
+     {
+      "Action": "output",
+      "Values": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "Text": "执行结束，输出 N / Y / N / Y。",
+      "Edges": [
+       [
+        0,
+        3
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        2,
+        3
+       ]
+      ],
+      "Focus": -1,
+      "Line": 18
+     }
+    ]
+   }
+  ],
+  "Listings": {
+   "C": {
+    "Code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <limits.h>\n\nstatic int nextInt(void) {\n    int value;\n    if (scanf(\"%d\", &value) != 1) exit(1);\n    return value;\n}\n\nint main(void) {\n    int n = nextInt(), m = nextInt();\n    int *parent = calloc(n + 1, sizeof(*parent));\n    for (int i = 1; i <= n; i++) parent[i] = i;\n    for (int i = 0; i < m; i++) {\n        int op = nextInt(), x = nextInt(), y = nextInt();\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]];\n            x = parent[x];\n        }\n        while (parent[y] != y) {\n            parent[y] = parent[parent[y]];\n            y = parent[y];\n        }\n        if (op == 1) parent[x] = y;\n        else {\n            puts(x == y ? \"Y\" : \"N\");\n        }\n    }\n    return 0;\n}",
+    "Lines": {
+     "3": 14,
+     "15": 25,
+     "17": 27,
+     "18": 27
+    }
+   },
+   "C++": {
+    "Code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint nextInt() {\n    int value;\n    cin >> value;\n    return value;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n = nextInt(), m = nextInt();\n    vector<int> parent(n + 1);\n    for (int i = 1; i <= n; i++) parent[i] = i;\n    for (int i = 0; i < m; i++) {\n        int op = nextInt(), x = nextInt(), y = nextInt();\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]];\n            x = parent[x];\n        }\n        while (parent[y] != y) {\n            parent[y] = parent[parent[y]];\n            y = parent[y];\n        }\n        if (op == 1) parent[x] = y;\n        else {\n            cout << (x == y ? \"Y\" : \"N\") << '\\n';\n        }\n    }\n    return 0;\n}",
+    "Lines": {
+     "3": 15,
+     "15": 26,
+     "17": 28,
+     "18": 28
+    }
+   },
+   "Java": {
+    "Code": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n\n    static final StreamTokenizer input = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));\n    static int nextInt() throws IOException {\n        input.nextToken();\n        return (int)input.nval;\n    }\n\n    static final PrintWriter out = new PrintWriter(new BufferedWriter(new OutputStreamWriter(System.out)));\n\n    public static void main(String[] args) throws Exception {\n        int n = nextInt(), m = nextInt();\n        int[] parent = new int[n + 1];\n        for (int i = 1; i <= n; i++) parent[i] = i;\n        for (int i = 0; i < m; i++) {\n            int op = nextInt(), x = nextInt(), y = nextInt();\n            while (parent[x] != x) {\n                parent[x] = parent[parent[x]];\n                x = parent[x];\n            }\n            while (parent[y] != y) {\n                parent[y] = parent[parent[y]];\n                y = parent[y];\n            }\n            if (op == 1) parent[x] = y;\n            else {\n                out.println(x == y ? \"Y\" : \"N\");\n            }\n        }\n        out.flush();\n    }\n}",
+    "Lines": {
+     "3": 16,
+     "15": 27,
+     "17": 29,
+     "18": 29
+    }
+   }
+  }
+ },
+ {
+  "Id": "P3375",
+  "Title": "【模板】KMP",
+  "Brief": "报告模式串在主串中的所有匹配起点，并输出每个模式前缀的最长 border 长度。",
+  "Why": "预处理 π，匹配完成后回退以保留重叠匹配。输出位置从 1 起算。",
+  "Code": "def P3375(text):\n    s, t = text.split()\n    pi = [0] * len(t)\n    for i in range(1, len(t)):\n        j = pi[i - 1]\n        while j and t[i] != t[j]:\n            j = pi[j - 1]\n        if t[i] == t[j]:\n            j += 1\n        pi[i] = j\n    ans = []\n    j = 0\n    for i, ch in enumerate(s):\n        while j and ch != t[j]:\n            j = pi[j - 1]\n        if ch == t[j]:\n            j += 1\n        if j == len(t):\n            ans.append(str(i - j + 2))\n            j = pi[j - 1]\n    return '\\n'.join(ans + [' '.join(map(str, pi))])",
+  "Cases": [
+   {
+    "Input": "ABABABC\nABA",
+    "Answer": "1\n3\n0 0 1",
+    "Frames": [
+     {
+      "Action": "init",
+      "Values": [
+       "0",
+       "0",
+       "0"
+      ],
+      "Text": "模式串为 ABA。前缀表初值为 0，从下标 1 开始计算。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 2
+     },
+     {
+      "Action": "prefix",
+      "Values": [
+       "0",
+       "0",
+       "0"
+      ],
+      "Text": "计算模式前缀 AB 的最长相等真前后缀，长度为 0",
+      "Edges": [],
+      "Focus": 1,
+      "Line": 9
+     },
+     {
+      "Action": "prefix",
+      "Values": [
+       "0",
+       "0",
+       "1"
+      ],
+      "Text": "计算模式前缀 ABA 的最长相等真前后缀，长度为 1",
+      "Edges": [],
+      "Focus": 2,
+      "Line": 9
+     },
+     {
+      "Action": "scan",
+      "Values": [
+       "A",
+       "B",
+       "A",
+       "B",
+       "A",
+       "B",
+       "C"
+      ],
+      "Text": "读到 A，已发现一基起点 无；保留匹配长度 1",
+      "Edges": [],
+      "Focus": 0,
+      "Line": 17
+     },
+     {
+      "Action": "scan",
+      "Values": [
+       "A",
+       "B",
+       "A",
+       "B",
+       "A",
+       "B",
+       "C"
+      ],
+      "Text": "读到 B，已发现一基起点 无；保留匹配长度 2",
+      "Edges": [],
+      "Focus": 1,
+      "Line": 17
+     },
+     {
+      "Action": "scan",
+      "Values": [
+       "A",
+       "B",
+       "A",
+       "B",
+       "A",
+       "B",
+       "C"
+      ],
+      "Text": "读到 A，已发现一基起点 1；保留匹配长度 1",
+      "Edges": [],
+      "Focus": 2,
+      "Line": 19
+     },
+     {
+      "Action": "scan",
+      "Values": [
+       "A",
+       "B",
+       "A",
+       "B",
+       "A",
+       "B",
+       "C"
+      ],
+      "Text": "读到 B，已发现一基起点 1；保留匹配长度 2",
+      "Edges": [],
+      "Focus": 3,
+      "Line": 17
+     },
+     {
+      "Action": "scan",
+      "Values": [
+       "A",
+       "B",
+       "A",
+       "B",
+       "A",
+       "B",
+       "C"
+      ],
+      "Text": "读到 A，已发现一基起点 1、3；保留匹配长度 1",
+      "Edges": [],
+      "Focus": 4,
+      "Line": 19
+     },
+     {
+      "Action": "scan",
+      "Values": [
+       "A",
+       "B",
+       "A",
+       "B",
+       "A",
+       "B",
+       "C"
+      ],
+      "Text": "读到 B，已发现一基起点 1、3；保留匹配长度 2",
+      "Edges": [],
+      "Focus": 5,
+      "Line": 17
+     },
+     {
+      "Action": "scan",
+      "Values": [
+       "A",
+       "B",
+       "A",
+       "B",
+       "A",
+       "B",
+       "C"
+      ],
+      "Text": "读到 C，已发现一基起点 1、3；保留匹配长度 0",
+      "Edges": [],
+      "Focus": 6,
+      "Line": 17
+     },
+     {
+      "Action": "output",
+      "Values": [
+       "A",
+       "B",
+       "A",
+       "B",
+       "A",
+       "B",
+       "C"
+      ],
+      "Text": "执行结束，输出 1 / 3 / 0 0 1。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 20
+     }
+    ]
+   }
+  ],
+  "Listings": {
+   "C": {
+    "Code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <limits.h>\n\nint main(void) {\n    static char text[1000001], pattern[1000001];\n    scanf(\"%1000000s%1000000s\", text, pattern);\n    int n = strlen(text), m = strlen(pattern);\n    int *pi = calloc(m, sizeof(*pi));\n    for (int i = 1; i < m; i++) {\n        int j = pi[i - 1];\n        while (j > 0 && pattern[i] != pattern[j]) j = pi[j - 1];\n        if (pattern[i] == pattern[j]) j++;\n        pi[i] = j;\n    }\n    int matched = 0;\n    for (int i = 0; i < n; i++) {\n        while (matched > 0 && text[i] != pattern[matched]) matched = pi[matched - 1];\n        if (text[i] == pattern[matched]) matched++;\n        if (matched == m) {\n            printf(\"%lld\", (long long)(i - m + 2));\n            putchar('\\n');\n            matched = pi[matched - 1];\n        }\n    }\n    for (int i = 0; i < m; i++) {\n        if (i > 0) putchar(' ');\n        printf(\"%lld\", (long long)(pi[i]));\n    }\n    putchar('\\n');\n    return 0;\n}",
+    "Lines": {
+     "2": 9,
+     "9": 14,
+     "17": 21,
+     "19": 23,
+     "20": 28
+    }
+   },
+   "C++": {
+    "Code": "#include <iostream>\n#include <vector>\n#include <string>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    string text, pattern;\n    cin >> text >> pattern;\n    int n = text.size(), m = pattern.size();\n    vector<int> pi(m);\n    for (int i = 1; i < m; i++) {\n        int j = pi[i - 1];\n        while (j > 0 && pattern[i] != pattern[j]) j = pi[j - 1];\n        if (pattern[i] == pattern[j]) j++;\n        pi[i] = j;\n    }\n    int matched = 0;\n    for (int i = 0; i < n; i++) {\n        while (matched > 0 && text[i] != pattern[matched]) matched = pi[matched - 1];\n        if (text[i] == pattern[matched]) matched++;\n        if (matched == m) {\n            cout << (i - m + 2);\n            cout << '\\n';\n            matched = pi[matched - 1];\n        }\n    }\n    for (int i = 0; i < m; i++) {\n        if (i > 0) cout << ' ';\n        cout << (pi[i]);\n    }\n    cout << '\\n';\n    return 0;\n}",
+    "Lines": {
+     "2": 11,
+     "9": 16,
+     "17": 23,
+     "19": 25,
+     "20": 30
+    }
+   },
+   "Java": {
+    "Code": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n\n    static final PrintWriter out = new PrintWriter(new BufferedWriter(new OutputStreamWriter(System.out)));\n\n    public static void main(String[] args) throws Exception {\n        BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));\n        char[] text = reader.readLine().trim().toCharArray();\n        char[] pattern = reader.readLine().trim().toCharArray();\n        int n = text.length, m = pattern.length;\n        int[] pi = new int[m];\n        for (int i = 1; i < m; i++) {\n            int j = pi[i - 1];\n            while (j > 0 && pattern[i] != pattern[j]) j = pi[j - 1];\n            if (pattern[i] == pattern[j]) j++;\n            pi[i] = j;\n        }\n        int matched = 0;\n        for (int i = 0; i < n; i++) {\n            while (matched > 0 && text[i] != pattern[matched]) matched = pi[matched - 1];\n            if (text[i] == pattern[matched]) matched++;\n            if (matched == m) {\n                out.print(i - m + 2);\n                out.println();\n                matched = pi[matched - 1];\n            }\n        }\n        for (int i = 0; i < m; i++) {\n            if (i > 0) out.print(' ');\n            out.print(pi[i]);\n        }\n        out.println();\n        out.flush();\n    }\n}",
+    "Lines": {
+     "2": 12,
+     "9": 17,
+     "17": 24,
+     "19": 26,
+     "20": 31
+    }
+   }
+  }
+ },
+ {
+  "Id": "P1144",
+  "Title": "最短路计数",
+  "Brief": "统计无向图中从顶点 1 到每个顶点的最短路径条数，答案按题意取模。",
+  "Why": "按 BFS 层展开，只有通往下一层的边能贡献最短路径。包括每条平行边的贡献。",
+  "Code": "from collections import deque\n\ndef P1144(text):\n    data = iter(map(int, text.split()))\n    n, m = (next(data), next(data))\n    graph = [[] for _ in range(n)]\n    for _ in range(m):\n        a, b = (next(data) - 1, next(data) - 1)\n        graph[a].append(b)\n        graph[b].append(a)\n    dist, count = ([-1] * n, [0] * n)\n    dist[0], count[0] = (0, 1)\n    q = deque([0])\n    while q:\n        a = q.popleft()\n        for b in graph[a]:\n            if dist[b] == -1:\n                dist[b] = dist[a] + 1\n                q.append(b)\n            if dist[b] == dist[a] + 1:\n                count[b] = (count[b] + count[a]) % 100003\n    return '\\n'.join(map(str, count))",
+  "Cases": [
+   {
+    "Input": "5 7\n1 2\n1 3\n2 4\n3 4\n2 3\n4 5\n4 5",
+    "Answer": "1\n1\n1\n2\n4",
+    "Frames": [
+     {
+      "Action": "init",
+      "Values": [
+       "1",
+       "0",
+       "0",
+       "0",
+       "0"
+      ],
+      "Text": "顶点 1 到自己的最短路径有 1 条，其余顶点暂记 0 条。",
+      "Edges": [],
+      "Focus": 0,
+      "Line": 11
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "0",
+       "0",
+       "0",
+       "0"
+      ],
+      "Text": "顶点 1 出队，检查它通往下一层的边。",
+      "Edges": [],
+      "Focus": 0,
+      "Line": 14
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "1",
+       "0",
+       "0",
+       "0"
+      ],
+      "Text": "沿 1 → 2 贡献 1 条最短路径，顶点 2 的计数更新为 1。",
+      "Edges": [],
+      "Focus": 1,
+      "Line": 20
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "1",
+       "1",
+       "0",
+       "0"
+      ],
+      "Text": "沿 1 → 3 贡献 1 条最短路径，顶点 3 的计数更新为 1。",
+      "Edges": [],
+      "Focus": 2,
+      "Line": 20
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "1",
+       "1",
+       "0",
+       "0"
+      ],
+      "Text": "顶点 2 出队，检查它通往下一层的边。",
+      "Edges": [],
+      "Focus": 1,
+      "Line": 14
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "1",
+       "1",
+       "1",
+       "0"
+      ],
+      "Text": "沿 2 → 4 贡献 1 条最短路径，顶点 4 的计数更新为 1。",
+      "Edges": [],
+      "Focus": 3,
+      "Line": 20
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "1",
+       "1",
+       "1",
+       "0"
+      ],
+      "Text": "顶点 3 出队，检查它通往下一层的边。",
+      "Edges": [],
+      "Focus": 2,
+      "Line": 14
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "1",
+       "1",
+       "2",
+       "0"
+      ],
+      "Text": "沿 3 → 4 贡献 1 条最短路径，顶点 4 的计数更新为 2。",
+      "Edges": [],
+      "Focus": 3,
+      "Line": 20
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "1",
+       "1",
+       "2",
+       "0"
+      ],
+      "Text": "顶点 4 出队，检查它通往下一层的边。",
+      "Edges": [],
+      "Focus": 3,
+      "Line": 14
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "1",
+       "1",
+       "2",
+       "2"
+      ],
+      "Text": "沿 4 → 5 贡献 2 条最短路径，顶点 5 的计数更新为 2。",
+      "Edges": [],
+      "Focus": 4,
+      "Line": 20
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "1",
+       "1",
+       "2",
+       "4"
+      ],
+      "Text": "沿 4 → 5 贡献 2 条最短路径，顶点 5 的计数更新为 4。",
+      "Edges": [],
+      "Focus": 4,
+      "Line": 20
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "1",
+       "1",
+       "2",
+       "4"
+      ],
+      "Text": "顶点 5 出队，检查它通往下一层的边。",
+      "Edges": [],
+      "Focus": 4,
+      "Line": 14
+     },
+     {
+      "Action": "output",
+      "Values": [
+       "1",
+       "1",
+       "1",
+       "2",
+       "4"
+      ],
+      "Text": "执行结束，输出 1 / 1 / 1 / 2 / 4。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 21
+     }
+    ]
+   }
+  ],
+  "Listings": {
+   "C": {
+    "Code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <limits.h>\n\nstatic int nextInt(void) {\n    int value;\n    if (scanf(\"%d\", &value) != 1) exit(1);\n    return value;\n}\n\nint main(void) {\n    int n = nextInt(), m = nextInt();\n    int *head = calloc(n + 1, sizeof(*head));\n    int *to = calloc(2 * m + 1, sizeof(*to));\n    int *next = calloc(2 * m + 1, sizeof(*next));\n    int edge = 0;\n    for (int i = 0; i < m; i++) {\n        int a = nextInt(), b = nextInt();\n        to[++edge] = b; next[edge] = head[a]; head[a] = edge;\n        to[++edge] = a; next[edge] = head[b]; head[b] = edge;\n    }\n    int *distance = calloc(n + 1, sizeof(*distance));\n    int *count = calloc(n + 1, sizeof(*count));\n    int *queue = calloc(n, sizeof(*queue));\n    for (int i = 1; i <= n; i++) distance[i] = -1;\n    distance[1] = 0;\n    count[1] = 1;\n    int first = 0, end = 0;\n    queue[end++] = 1;\n    while (first < end) {\n        int a = queue[first++];\n        for (int e = head[a]; e != 0; e = next[e]) {\n            int b = to[e];\n            if (distance[b] < 0) {\n                distance[b] = distance[a] + 1;\n                queue[end++] = b;\n            }\n            if (distance[b] == distance[a] + 1) {\n                count[b] = (count[b] + count[a]) % 100003;\n            }\n        }\n    }\n    for (int i = 1; i <= n; i++) {\n        printf(\"%lld\", (long long)(count[i]));\n        putchar('\\n');\n    }\n    return 0;\n}",
+    "Lines": {
+     "11": 27,
+     "14": 31,
+     "20": 39,
+     "21": 44
+    }
+   },
+   "C++": {
+    "Code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint nextInt() {\n    int value;\n    cin >> value;\n    return value;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n = nextInt(), m = nextInt();\n    vector<int> head(n + 1);\n    vector<int> to(2 * m + 1);\n    vector<int> next(2 * m + 1);\n    int edge = 0;\n    for (int i = 0; i < m; i++) {\n        int a = nextInt(), b = nextInt();\n        to[++edge] = b; next[edge] = head[a]; head[a] = edge;\n        to[++edge] = a; next[edge] = head[b]; head[b] = edge;\n    }\n    vector<int> distance(n + 1);\n    vector<int> count(n + 1);\n    vector<int> queue(n);\n    for (int i = 1; i <= n; i++) distance[i] = -1;\n    distance[1] = 0;\n    count[1] = 1;\n    int first = 0, end = 0;\n    queue[end++] = 1;\n    while (first < end) {\n        int a = queue[first++];\n        for (int e = head[a]; e != 0; e = next[e]) {\n            int b = to[e];\n            if (distance[b] < 0) {\n                distance[b] = distance[a] + 1;\n                queue[end++] = b;\n            }\n            if (distance[b] == distance[a] + 1) {\n                count[b] = (count[b] + count[a]) % 100003;\n            }\n        }\n    }\n    for (int i = 1; i <= n; i++) {\n        cout << (count[i]);\n        cout << '\\n';\n    }\n    return 0;\n}",
+    "Lines": {
+     "11": 28,
+     "14": 32,
+     "20": 40,
+     "21": 45
+    }
+   },
+   "Java": {
+    "Code": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n\n    static final StreamTokenizer input = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));\n    static int nextInt() throws IOException {\n        input.nextToken();\n        return (int)input.nval;\n    }\n\n    static final PrintWriter out = new PrintWriter(new BufferedWriter(new OutputStreamWriter(System.out)));\n\n    public static void main(String[] args) throws Exception {\n        int n = nextInt(), m = nextInt();\n        int[] head = new int[n + 1];\n        int[] to = new int[2 * m + 1];\n        int[] next = new int[2 * m + 1];\n        int edge = 0;\n        for (int i = 0; i < m; i++) {\n            int a = nextInt(), b = nextInt();\n            to[++edge] = b; next[edge] = head[a]; head[a] = edge;\n            to[++edge] = a; next[edge] = head[b]; head[b] = edge;\n        }\n        int[] distance = new int[n + 1];\n        int[] count = new int[n + 1];\n        int[] queue = new int[n];\n        for (int i = 1; i <= n; i++) distance[i] = -1;\n        distance[1] = 0;\n        count[1] = 1;\n        int first = 0, end = 0;\n        queue[end++] = 1;\n        while (first < end) {\n            int a = queue[first++];\n            for (int e = head[a]; e != 0; e = next[e]) {\n                int b = to[e];\n                if (distance[b] < 0) {\n                    distance[b] = distance[a] + 1;\n                    queue[end++] = b;\n                }\n                if (distance[b] == distance[a] + 1) {\n                    count[b] = (count[b] + count[a]) % 100003;\n                }\n            }\n        }\n        for (int i = 1; i <= n; i++) {\n            out.print(count[i]);\n            out.println();\n        }\n        out.flush();\n    }\n}",
+    "Lines": {
+     "11": 29,
+     "14": 33,
+     "20": 41,
+     "21": 46
+    }
+   }
+  }
+ },
+ {
+  "Id": "P3371",
+  "Title": "【模板】单源最短路径（弱化版）",
+  "Brief": "求非负权有向图从指定源点到每个顶点的最短距离。",
+  "Why": "本题采用堆优化的 Dijkstra。每次距离变短才压入新候选，忽略旧堆项。",
+  "Code": "from heapq import heappop, heappush\n\ndef P3371(text):\n    data = iter(map(int, text.split()))\n    n, m, source = (next(data), next(data), next(data) - 1)\n    graph = [[] for _ in range(n)]\n    for _ in range(m):\n        a, b, w = (next(data) - 1, next(data) - 1, next(data))\n        graph[a].append((b, w))\n    d = [float('inf')] * n\n    d[source] = 0\n    heap = [(0, source)]\n    while heap:\n        length, a = heappop(heap)\n        if length != d[a]:\n            continue\n        for b, w in graph[a]:\n            if length + w < d[b]:\n                d[b] = length + w\n                heappush(heap, (d[b], b))\n    return ' '.join((str(x if x != float('inf') else 2147483647) for x in d))",
+  "Cases": [
+   {
+    "Input": "4 6 1\n1 2 2\n2 3 2\n2 4 1\n1 3 5\n3 4 3\n1 4 4",
+    "Answer": "0 2 4 3",
+    "Frames": [
+     {
+      "Action": "init",
+      "Values": [
+       "0",
+       "∞",
+       "∞",
+       "∞"
+      ],
+      "Text": "源点 1 的暂定距离为 0，其余距离初始为无穷大。",
+      "Edges": [],
+      "Focus": 0,
+      "Line": 10
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "0",
+       "2",
+       "∞",
+       "∞"
+      ],
+      "Text": "沿 1 → 2 松弛，边权 2，新距离 2",
+      "Edges": [],
+      "Focus": 1,
+      "Line": 18
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "0",
+       "2",
+       "5",
+       "∞"
+      ],
+      "Text": "沿 1 → 3 松弛，边权 5，新距离 5",
+      "Edges": [],
+      "Focus": 2,
+      "Line": 18
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "0",
+       "2",
+       "5",
+       "4"
+      ],
+      "Text": "沿 1 → 4 松弛，边权 4，新距离 4",
+      "Edges": [],
+      "Focus": 3,
+      "Line": 18
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "0",
+       "2",
+       "4",
+       "4"
+      ],
+      "Text": "沿 2 → 3 松弛，边权 2，新距离 4",
+      "Edges": [],
+      "Focus": 2,
+      "Line": 18
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "0",
+       "2",
+       "4",
+       "3"
+      ],
+      "Text": "沿 2 → 4 松弛，边权 1，新距离 3",
+      "Edges": [],
+      "Focus": 3,
+      "Line": 18
+     },
+     {
+      "Action": "output",
+      "Values": [
+       "0",
+       "2",
+       "4",
+       "3"
+      ],
+      "Text": "执行结束，输出 0 2 4 3。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 20
+     }
+    ]
+   }
+  ],
+  "Listings": {
+   "C": {
+    "Code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <limits.h>\n\nstatic int nextInt(void) {\n    int value;\n    if (scanf(\"%d\", &value) != 1) exit(1);\n    return value;\n}\n\ntypedef struct { int vertex; long long distance; } Entry;\nstatic Entry *heap;\nstatic int size;\nstatic void push(int vertex, long long distance) {\n    int i = ++size;\n    while (i > 1 && heap[i / 2].distance > distance) {\n        heap[i] = heap[i / 2];\n        i /= 2;\n    }\n    heap[i] = (Entry){vertex, distance};\n}\nstatic Entry pop(void) {\n    Entry first = heap[1], last = heap[size--];\n    int i = 1;\n    while (2 * i <= size) {\n        int child = 2 * i;\n        if (child < size && heap[child + 1].distance < heap[child].distance) child++;\n        if (last.distance <= heap[child].distance) break;\n        heap[i] = heap[child];\n        i = child;\n    }\n    heap[i] = last;\n    return first;\n}\n\nint main(void) {\n    int n = nextInt(), m = nextInt(), source = nextInt();\n    int *head = calloc(n + 1, sizeof(*head));\n    int *to = calloc(m + 1, sizeof(*to));\n    int *next = calloc(m + 1, sizeof(*next));\n    int *weight = calloc(m + 1, sizeof(*weight));\n    for (int e = 1; e <= m; e++) {\n        int a = nextInt();\n        to[e] = nextInt();\n        weight[e] = nextInt();\n        next[e] = head[a];\n        head[a] = e;\n    }\n    long long *distance = calloc(n + 1, sizeof(*distance));\n    for (int i = 1; i <= n; i++) distance[i] = -1;\n    distance[source] = 0;\n    heap = calloc(m + 2, sizeof(*heap));\n    push(source, 0);\n    while (size > 0) {\n        Entry cur = pop();\n        int a = cur.vertex;\n        if (cur.distance != distance[a]) continue;\n        for (int e = head[a]; e != 0; e = next[e]) {\n            int b = to[e];\n            long long candidate = distance[a] + weight[e];\n            if (distance[b] < 0 || candidate < distance[b]) {\n                distance[b] = candidate;\n                push(b, candidate);\n            }\n        }\n    }\n    for (int i = 1; i <= n; i++) {\n        if (i > 1) putchar(' ');\n        printf(\"%lld\", (long long)(distance[i] < 0 ? 2147483647 : distance[i]));\n    }\n    putchar('\\n');\n    return 0;\n}",
+    "Lines": {
+     "10": 51,
+     "18": 62,
+     "20": 69
+    }
+   },
+   "C++": {
+    "Code": "#include <iostream>\n#include <vector>\n#include <queue>\n#include <functional>\nusing namespace std;\n\nint nextInt() {\n    int value;\n    cin >> value;\n    return value;\n}\n\nusing Entry = pair<long long, int>;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n = nextInt(), m = nextInt(), source = nextInt();\n    vector<int> head(n + 1);\n    vector<int> to(m + 1);\n    vector<int> next(m + 1);\n    vector<int> weight(m + 1);\n    for (int e = 1; e <= m; e++) {\n        int a = nextInt();\n        to[e] = nextInt();\n        weight[e] = nextInt();\n        next[e] = head[a];\n        head[a] = e;\n    }\n    vector<long long> distance(n + 1);\n    for (int i = 1; i <= n; i++) distance[i] = -1;\n    distance[source] = 0;\n    priority_queue<Entry, vector<Entry>, greater<Entry>> heap;\n    heap.push({0, source});\n    while (!heap.empty()) {\n        Entry cur = heap.top();\n        heap.pop();\n        int a = cur.second;\n        if (cur.first != distance[a]) continue;\n        for (int e = head[a]; e != 0; e = next[e]) {\n            int b = to[e];\n            long long candidate = distance[a] + weight[e];\n            if (distance[b] < 0 || candidate < distance[b]) {\n                distance[b] = candidate;\n                heap.push({candidate, b});\n            }\n        }\n    }\n    for (int i = 1; i <= n; i++) {\n        if (i > 1) cout << ' ';\n        cout << (distance[i] < 0 ? 2147483647 : distance[i]);\n    }\n    cout << '\\n';\n    return 0;\n}",
+    "Lines": {
+     "10": 31,
+     "18": 43,
+     "20": 50
+    }
+   },
+   "Java": {
+    "Code": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n\n    static final StreamTokenizer input = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));\n    static int nextInt() throws IOException {\n        input.nextToken();\n        return (int)input.nval;\n    }\n\n    static final PrintWriter out = new PrintWriter(new BufferedWriter(new OutputStreamWriter(System.out)));\n\n    static class Entry implements Comparable<Entry> {\n        final int vertex;\n        final long distance;\n        Entry(int vertex, long distance) { this.vertex = vertex; this.distance = distance; }\n        public int compareTo(Entry other) { return Long.compare(distance, other.distance); }\n    }\n\n    public static void main(String[] args) throws Exception {\n        int n = nextInt(), m = nextInt(), source = nextInt();\n        int[] head = new int[n + 1];\n        int[] to = new int[m + 1];\n        int[] next = new int[m + 1];\n        int[] weight = new int[m + 1];\n        for (int e = 1; e <= m; e++) {\n            int a = nextInt();\n            to[e] = nextInt();\n            weight[e] = nextInt();\n            next[e] = head[a];\n            head[a] = e;\n        }\n        long[] distance = new long[n + 1];\n        for (int i = 1; i <= n; i++) distance[i] = -1;\n        distance[source] = 0;\n        PriorityQueue<Entry> heap = new PriorityQueue<>();\n        heap.add(new Entry(source, 0));\n        while (!heap.isEmpty()) {\n            Entry cur = heap.remove();\n            int a = cur.vertex;\n            if (cur.distance != distance[a]) continue;\n            for (int e = head[a]; e != 0; e = next[e]) {\n                int b = to[e];\n                long candidate = distance[a] + weight[e];\n                if (distance[b] < 0 || candidate < distance[b]) {\n                    distance[b] = candidate;\n                    heap.add(new Entry(b, candidate));\n                }\n            }\n        }\n        for (int i = 1; i <= n; i++) {\n            if (i > 1) out.print(' ');\n            out.print(distance[i] < 0 ? 2147483647 : distance[i]);\n        }\n        out.println();\n        out.flush();\n    }\n}",
+    "Lines": {
+     "10": 35,
+     "18": 46,
+     "20": 53
+    }
+   }
+  }
+ },
+ {
+  "Id": "P3366",
+  "Title": "【模板】最小生成树",
+  "Brief": "求无向带权图最小生成树的边权和，无法连通则按原题输出 orz。",
+  "Why": "按边权递增，用并查集判断是否成环。选择了 n−1 条边才形成生成树。",
+  "Code": "def P3366(text):\n    rows = text.splitlines()\n    n, m = map(int, rows[0].split())\n    edges = sorted(((w, a, b) for a, b, w in (map(int, r.split()) for r in rows[1:])))\n    parent = list(range(n + 1))\n    chosen = []\n    cost = 0\n\n    def find(x):\n        while x != parent[x]:\n            x = parent[x]\n        return x\n    for w, a, b in edges:\n        x, y = (find(a), find(b))\n        if x != y:\n            parent[x] = y\n            chosen.append((a - 1, b - 1))\n            cost += w\n        if len(chosen) == n - 1:\n            break\n    return str(cost) if len(chosen) == n - 1 else 'orz'",
+  "Cases": [
+   {
+    "Input": "4 5\n1 2 2\n1 3 2\n1 4 3\n2 3 4\n3 4 3",
+    "Answer": "7",
+    "Frames": [
+     {
+      "Action": "init",
+      "Values": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "Text": "起初没有选边，按边权从小到大依次检查。",
+      "Edges": [],
+      "Focus": -1,
+      "Line": 6
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "Text": "选择 1 — 2，权值 2，总代价 2",
+      "Edges": [
+       [
+        0,
+        1
+       ]
+      ],
+      "Focus": -1,
+      "Line": 17
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "Text": "选择 1 — 3，权值 2，总代价 4",
+      "Edges": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "Focus": -1,
+      "Line": 17
+     },
+     {
+      "Action": "step",
+      "Values": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "Text": "选择 1 — 4，权值 3，总代价 7",
+      "Edges": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        0,
+        3
+       ]
+      ],
+      "Focus": -1,
+      "Line": 17
+     },
+     {
+      "Action": "output",
+      "Values": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "Text": "执行结束，输出 7。",
+      "Edges": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        0,
+        3
+       ]
+      ],
+      "Focus": -1,
+      "Line": 20
+     }
+    ]
+   }
+  ],
+  "Listings": {
+   "C": {
+    "Code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <limits.h>\n\nstatic int nextInt(void) {\n    int value;\n    if (scanf(\"%d\", &value) != 1) exit(1);\n    return value;\n}\n\ntypedef struct { int a, b, weight; } Edge;\nstatic int compare(const void *lhs, const void *rhs) {\n    int x = ((const Edge *)lhs)->weight, y = ((const Edge *)rhs)->weight;\n    return (x > y) - (x < y);\n}\n\nint main(void) {\n    int n = nextInt(), m = nextInt();\n    Edge *edges = calloc(m, sizeof(*edges));\n    for (int i = 0; i < m; i++) {\n        edges[i].a = nextInt();\n        edges[i].b = nextInt();\n        edges[i].weight = nextInt();\n    }\n    qsort(edges, m, sizeof(*edges), compare);\n    int *parent = calloc(n + 1, sizeof(*parent));\n    for (int i = 1; i <= n; i++) parent[i] = i;\n    int chosen = 0;\n    long long cost = 0;\n    for (int i = 0; i < m && chosen < n - 1; i++) {\n        int x = edges[i].a, y = edges[i].b;\n        while (x != parent[x]) { parent[x] = parent[parent[x]]; x = parent[x]; }\n        while (y != parent[y]) { parent[y] = parent[parent[y]]; y = parent[y]; }\n        if (x == y) continue;\n        parent[x] = y;\n        chosen++;\n        cost += edges[i].weight;\n    }\n    if (chosen == n - 1) {\n        printf(\"%lld\", (long long)(cost));\n        putchar('\\n');\n    } else {\n        puts(\"orz\");\n    }\n    return 0;\n}",
+    "Lines": {
+     "6": 29,
+     "17": 37,
+     "20": 40
+    }
+   },
+   "C++": {
+    "Code": "#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint nextInt() {\n    int value;\n    cin >> value;\n    return value;\n}\n\nstruct Edge { int a, b, weight; };\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n = nextInt(), m = nextInt();\n    vector<Edge> edges(m);\n    for (int i = 0; i < m; i++) {\n        edges[i].a = nextInt();\n        edges[i].b = nextInt();\n        edges[i].weight = nextInt();\n    }\n    sort(edges.begin(), edges.end(), [](Edge x, Edge y) { return x.weight < y.weight; });\n    vector<int> parent(n + 1);\n    for (int i = 1; i <= n; i++) parent[i] = i;\n    int chosen = 0;\n    long long cost = 0;\n    for (int i = 0; i < m && chosen < n - 1; i++) {\n        int x = edges[i].a, y = edges[i].b;\n        while (x != parent[x]) { parent[x] = parent[parent[x]]; x = parent[x]; }\n        while (y != parent[y]) { parent[y] = parent[parent[y]]; y = parent[y]; }\n        if (x == y) continue;\n        parent[x] = y;\n        chosen++;\n        cost += edges[i].weight;\n    }\n    if (chosen == n - 1) {\n        cout << (cost);\n        cout << '\\n';\n    } else {\n        cout << \"orz\\n\";\n    }\n    return 0;\n}",
+    "Lines": {
+     "6": 27,
+     "17": 35,
+     "20": 38
+    }
+   },
+   "Java": {
+    "Code": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n\n    static final StreamTokenizer input = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));\n    static int nextInt() throws IOException {\n        input.nextToken();\n        return (int)input.nval;\n    }\n\n    static final PrintWriter out = new PrintWriter(new BufferedWriter(new OutputStreamWriter(System.out)));\n\n    static class Edge { int a, b, weight; }\n\n    public static void main(String[] args) throws Exception {\n        int n = nextInt(), m = nextInt();\n        Edge[] edges = new Edge[m];\n        for (int i = 0; i < m; i++) {\n            edges[i] = new Edge();\n            edges[i].a = nextInt();\n            edges[i].b = nextInt();\n            edges[i].weight = nextInt();\n        }\n        Arrays.sort(edges, Comparator.comparingInt(e -> e.weight));\n        int[] parent = new int[n + 1];\n        for (int i = 1; i <= n; i++) parent[i] = i;\n        int chosen = 0;\n        long cost = 0;\n        for (int i = 0; i < m && chosen < n - 1; i++) {\n            int x = edges[i].a, y = edges[i].b;\n            while (x != parent[x]) { parent[x] = parent[parent[x]]; x = parent[x]; }\n            while (y != parent[y]) { parent[y] = parent[parent[y]]; y = parent[y]; }\n            if (x == y) continue;\n            parent[x] = y;\n            chosen++;\n            cost += edges[i].weight;\n        }\n        if (chosen == n - 1) {\n            out.print(cost);\n            out.println();\n        } else {\n            out.println(\"orz\");\n        }\n        out.flush();\n    }\n}",
+    "Lines": {
+     "6": 28,
+     "17": 36,
+     "20": 39
+    }
+   }
+  }
+ }
+]

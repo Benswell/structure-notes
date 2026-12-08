@@ -1,0 +1,1130 @@
+[
+  {
+    "id": "list",
+    "title": "单向链表",
+    "group": "线性结构",
+    "desc": "拖动 next 接口，亲手改变节点之间的指向。",
+    "guide": "从 A 右侧的圆点拖到 C。比较函数调用、实际赋值和从 head 出发的访问路径。",
+    "fields": [],
+    "ops": [
+      {
+        "name": "makeNode",
+        "label": "新建节点",
+        "params": "int value",
+        "body": "node item = NEWNODE\nitem.value = value\nitem.next = NIL\nreturn item",
+        "ret": "node",
+        "code": [
+          "Node* makeNode(int value) {\n    Node* item = &pool[allocated++];\n    item->value = value;\n    item->next = NULL;\n    active[allocated - 1] = 1;\n    return item;\n}",
+          "Node* makeNode(int value) {\n    Node* item = &pool[allocated++];\n    item->value = value;\n    item->next = nullptr;\n    active[allocated - 1] = 1;\n    return item;\n}",
+          "static Node makeNode(int value) {\n    Node item = new Node();\n    item.value = value;\n    item.next = null;\n    nodes.add(item);\n    return item;\n}",
+          "def makeNode(value):\n    item = Node()\n    item.value = value\n    item.next = None\n    nodes.append(item)\n    return item"
+        ]
+      },
+      {
+        "name": "connect",
+        "label": "连接指针",
+        "params": "node source, node target",
+        "body": "source.next = target",
+        "ret": "void",
+        "code": [
+          "void connect(Node* source, Node* target) {\n    source->next = target;\n}",
+          "void connect(Node* source, Node* target) {\n    source->next = target;\n}",
+          "static void connect(Node source, Node target) {\n    source.next = target;\n}",
+          "def connect(source, target):\n    source.next = target"
+        ]
+      },
+      {
+        "name": "setHead",
+        "label": "设为表头",
+        "params": "node item",
+        "body": "head = item",
+        "ret": "void",
+        "code": [
+          "void setHead(Node* item) {\n    head = item;\n}",
+          "void setHead(Node* item) {\n    head = item;\n}",
+          "static void setHead(Node item) {\n    head = item;\n}",
+          "def setHead(item):\n    global head\n    head = item"
+        ]
+      },
+      {
+        "name": "insertAfter",
+        "label": "插入后继",
+        "params": "node at, node item",
+        "body": "item.next = at.next\nat.next = item",
+        "ret": "void",
+        "code": [
+          "void insertAfter(Node* at, Node* item) {\n    item->next = at->next;\n    at->next = item;\n}",
+          "void insertAfter(Node* at, Node* item) {\n    item->next = at->next;\n    at->next = item;\n}",
+          "static void insertAfter(Node at, Node item) {\n    item.next = at.next;\n    at.next = item;\n}",
+          "def insertAfter(at, item):\n    item.next = at.next\n    at.next = item"
+        ]
+      },
+      {
+        "name": "skipNext",
+        "label": "跳过后继",
+        "params": "node at",
+        "body": "if at.next != NIL:\n    at.next = at.next.next",
+        "ret": "void",
+        "code": [
+          "void skipNext(Node* at) {\n    if (at->next != NULL) {\n        at->next = at->next->next;\n    }\n}",
+          "void skipNext(Node* at) {\n    if (at->next != nullptr) {\n        at->next = at->next->next;\n    }\n}",
+          "static void skipNext(Node at) {\n    if (at.next != null) {\n        at.next = at.next.next;\n    }\n}",
+          "def skipNext(at):\n    if at.next != None:\n        at.next = at.next.next"
+        ]
+      },
+      {
+        "name": "reverseList",
+        "label": "反转链表",
+        "params": "",
+        "body": "node previous = NIL\nnode current = head\nwhile current != NIL:\n    node following = current.next\n    current.next = previous\n    previous = current\n    current = following\nhead = previous",
+        "ret": "void",
+        "code": [
+          "void reverseList(void) {\n    Node* previous = NULL;\n    Node* current = head;\n    while (current != NULL) {\n        Node* following = current->next;\n        current->next = previous;\n        previous = current;\n        current = following;\n    }\n    head = previous;\n}",
+          "void reverseList() {\n    Node* previous = nullptr;\n    Node* current = head;\n    while (current != nullptr) {\n        Node* following = current->next;\n        current->next = previous;\n        previous = current;\n        current = following;\n    }\n    head = previous;\n}",
+          "static void reverseList() {\n    Node previous = null;\n    Node current = head;\n    while (current != null) {\n        Node following = current.next;\n        current.next = previous;\n        previous = current;\n        current = following;\n    }\n    head = previous;\n}",
+          "def reverseList():\n    global head\n    previous = None\n    current = head\n    while current != None:\n        following = current.next\n        current.next = previous\n        previous = current\n        current = following\n    head = previous"
+        ]
+      },
+      {
+        "name": "removeNode",
+        "label": "删除节点",
+        "params": "node item",
+        "ret": "void",
+        "body": "",
+        "code": [
+          "void removeNode(Node* item) {\n    for (int i = 0; i < allocated; i++) {\n        if (pool[i].next == item) pool[i].next = NULL;\n    }\n    active[item - pool] = 0;\n    if (head == item) head = NULL;\n    item->next = NULL;\n    // The fixed pool owns the storage.\n}",
+          "void removeNode(Node* item) {\n    for (int i = 0; i < allocated; i++) {\n        if (pool[i].next == item) pool[i].next = nullptr;\n    }\n    active[item - pool] = 0;\n    if (head == item) head = nullptr;\n    item->next = nullptr;\n}",
+          "static void removeNode(Node item) {\n    for (Node n : nodes) {\n        if (n.next == item) n.next = null;\n    }\n    if (head == item) head = null;\n    item.next = null;\n    nodes.remove(item);\n}",
+          "def removeNode(item):\n    global head\n    for node in nodes:\n        if node.next is item:\n            node.next = None\n    if head is item:\n        head = None\n    item.next = None\n    nodes.remove(item)"
+        ]
+      }
+    ],
+    "init": [
+      {
+        "name": "makeNode",
+        "args": [
+          12
+        ]
+      },
+      {
+        "name": "makeNode",
+        "args": [
+          27
+        ]
+      },
+      {
+        "name": "makeNode",
+        "args": [
+          34
+        ]
+      },
+      {
+        "name": "connect",
+        "args": [
+          0,
+          1
+        ]
+      },
+      {
+        "name": "connect",
+        "args": [
+          1,
+          2
+        ]
+      },
+      {
+        "name": "setHead",
+        "args": [
+          0
+        ]
+      }
+    ],
+    "headers": [
+      "typedef struct Node {\n    int value;\n    struct Node* next;\n} Node;\n\n// Fixed storage for this exercise\nstatic Node pool[32];\nstatic int allocated = 0;\nstatic Node* head = NULL;\nstatic int active[32];",
+      "struct Node {\n    int value;\n    Node* next;\n};\n\n// Fixed storage for this exercise\nstatic Node pool[32];\nstatic int allocated = 0;\nstatic Node* head = nullptr;\nstatic int active[32];",
+      "static class Node {\n    int value;\n    Node next;\n}\nstatic Node head;\nstatic java.util.ArrayList<Node> nodes = new java.util.ArrayList<>();",
+      "class Node:\n    def __init__(self):\n        self.value = 0\n        self.next = None\n\nhead = None\nnodes = []"
+    ]
+  },
+  {
+    "id": "array",
+    "title": "顺序表（数组）",
+    "group": "线性结构",
+    "desc": "用下标读写元素，比较交换与连续搬移。",
+    "guide": "拖动一个格子到另一个格子可以交换值。选中一个位置并插入，观察后续元素向右移动。",
+    "fields": [
+      "values:32",
+      "count"
+    ],
+    "ops": [
+      {
+        "name": "appendValue",
+        "label": "末尾追加",
+        "params": "int value",
+        "body": "values[count] = value\ncount = count + 1",
+        "ret": "void",
+        "code": [
+          "void appendValue(int value) {\n    values[count] = value;\n    count = count + 1;\n}",
+          "void appendValue(int value) {\n    values[count] = value;\n    count = count + 1;\n}",
+          "static void appendValue(int value) {\n    values[count] = value;\n    count = count + 1;\n}",
+          "def appendValue(value):\n    global count\n    values[count] = value\n    count = count + 1"
+        ]
+      },
+      {
+        "name": "swapAt",
+        "label": "交换位置",
+        "params": "int i, int j",
+        "body": "int saved = values[i]\nvalues[i] = values[j]\nvalues[j] = saved",
+        "ret": "void",
+        "code": [
+          "void swapAt(int i, int j) {\n    int saved = values[i];\n    values[i] = values[j];\n    values[j] = saved;\n}",
+          "void swapAt(int i, int j) {\n    int saved = values[i];\n    values[i] = values[j];\n    values[j] = saved;\n}",
+          "static void swapAt(int i, int j) {\n    int saved = values[i];\n    values[i] = values[j];\n    values[j] = saved;\n}",
+          "def swapAt(i, j):\n    saved = values[i]\n    values[i] = values[j]\n    values[j] = saved"
+        ]
+      },
+      {
+        "name": "insertAt",
+        "label": "在此插入",
+        "params": "int index, int value",
+        "body": "int i = count\nwhile i > index:\n    values[i] = values[i - 1]\n    i = i - 1\nvalues[index] = value\ncount = count + 1",
+        "ret": "void",
+        "code": [
+          "void insertAt(int index, int value) {\n    int i = count;\n    while (i > index) {\n        values[i] = values[i - 1];\n        i = i - 1;\n    }\n    values[index] = value;\n    count = count + 1;\n}",
+          "void insertAt(int index, int value) {\n    int i = count;\n    while (i > index) {\n        values[i] = values[i - 1];\n        i = i - 1;\n    }\n    values[index] = value;\n    count = count + 1;\n}",
+          "static void insertAt(int index, int value) {\n    int i = count;\n    while (i > index) {\n        values[i] = values[i - 1];\n        i = i - 1;\n    }\n    values[index] = value;\n    count = count + 1;\n}",
+          "def insertAt(index, value):\n    global count\n    i = count\n    while i > index:\n        values[i] = values[i - 1]\n        i = i - 1\n    values[index] = value\n    count = count + 1"
+        ]
+      },
+      {
+        "name": "eraseAt",
+        "label": "删除所选",
+        "params": "int index",
+        "body": "int i = index\nwhile i + 1 < count:\n    values[i] = values[i + 1]\n    i = i + 1\ncount = count - 1",
+        "ret": "void",
+        "code": [
+          "void eraseAt(int index) {\n    int i = index;\n    while (i + 1 < count) {\n        values[i] = values[i + 1];\n        i = i + 1;\n    }\n    count = count - 1;\n}",
+          "void eraseAt(int index) {\n    int i = index;\n    while (i + 1 < count) {\n        values[i] = values[i + 1];\n        i = i + 1;\n    }\n    count = count - 1;\n}",
+          "static void eraseAt(int index) {\n    int i = index;\n    while (i + 1 < count) {\n        values[i] = values[i + 1];\n        i = i + 1;\n    }\n    count = count - 1;\n}",
+          "def eraseAt(index):\n    global count\n    i = index\n    while i + 1 < count:\n        values[i] = values[i + 1]\n        i = i + 1\n    count = count - 1"
+        ]
+      }
+    ],
+    "init": [
+      {
+        "name": "appendValue",
+        "args": [
+          12
+        ]
+      },
+      {
+        "name": "appendValue",
+        "args": [
+          27
+        ]
+      },
+      {
+        "name": "appendValue",
+        "args": [
+          34
+        ]
+      },
+      {
+        "name": "appendValue",
+        "args": [
+          48
+        ]
+      }
+    ],
+    "headers": [
+      "static int values[32];\nstatic int count = 0;",
+      "static int values[32];\nstatic int count = 0;",
+      "static int[] values = new int[32];\nstatic int count = 0;",
+      "values = [0] * 32\ncount = 0"
+    ]
+  },
+  {
+    "id": "stack",
+    "title": "栈",
+    "group": "线性结构",
+    "desc": "在同一端压入和弹出元素，观察后进先出。",
+    "guide": "连续压入两个不同的数，预测下一次弹出的值，再用弹栈检查。",
+    "fields": [
+      "values:32",
+      "count"
+    ],
+    "ops": [
+      {
+        "name": "push",
+        "label": "压栈",
+        "params": "int value",
+        "body": "values[count] = value\ncount = count + 1",
+        "ret": "void",
+        "code": [
+          "void push(int value) {\n    values[count] = value;\n    count = count + 1;\n}",
+          "void push(int value) {\n    values[count] = value;\n    count = count + 1;\n}",
+          "static void push(int value) {\n    values[count] = value;\n    count = count + 1;\n}",
+          "def push(value):\n    global count\n    values[count] = value\n    count = count + 1"
+        ]
+      },
+      {
+        "name": "pop",
+        "label": "弹栈",
+        "params": "",
+        "body": "count = count - 1\nreturn values[count]",
+        "ret": "int",
+        "code": [
+          "int pop(void) {\n    count = count - 1;\n    return values[count];\n}",
+          "int pop() {\n    count = count - 1;\n    return values[count];\n}",
+          "static int pop() {\n    count = count - 1;\n    return values[count];\n}",
+          "def pop():\n    global count\n    count = count - 1\n    return values[count]"
+        ]
+      },
+      {
+        "name": "peek",
+        "label": "读取栈顶",
+        "params": "",
+        "body": "return values[count - 1]",
+        "ret": "int",
+        "code": [
+          "int peek(void) {\n    return values[count - 1];\n}",
+          "int peek() {\n    return values[count - 1];\n}",
+          "static int peek() {\n    return values[count - 1];\n}",
+          "def peek():\n    return values[count - 1]"
+        ]
+      },
+      {
+        "name": "eraseAt",
+        "label": "删除所选",
+        "params": "int index",
+        "body": "int i = index\nwhile i + 1 < count:\n    values[i] = values[i + 1]\n    i = i + 1\ncount = count - 1",
+        "ret": "void",
+        "code": [
+          "void eraseAt(int index) {\n    int i = index;\n    while (i + 1 < count) {\n        values[i] = values[i + 1];\n        i = i + 1;\n    }\n    count = count - 1;\n}",
+          "void eraseAt(int index) {\n    int i = index;\n    while (i + 1 < count) {\n        values[i] = values[i + 1];\n        i = i + 1;\n    }\n    count = count - 1;\n}",
+          "static void eraseAt(int index) {\n    int i = index;\n    while (i + 1 < count) {\n        values[i] = values[i + 1];\n        i = i + 1;\n    }\n    count = count - 1;\n}",
+          "def eraseAt(index):\n    global count\n    i = index\n    while i + 1 < count:\n        values[i] = values[i + 1]\n        i = i + 1\n    count = count - 1"
+        ]
+      }
+    ],
+    "init": [
+      {
+        "name": "push",
+        "args": [
+          12
+        ]
+      },
+      {
+        "name": "push",
+        "args": [
+          27
+        ]
+      },
+      {
+        "name": "push",
+        "args": [
+          34
+        ]
+      }
+    ],
+    "headers": [
+      "static int values[32];\nstatic int count = 0;",
+      "static int values[32];\nstatic int count = 0;",
+      "static int[] values = new int[32];\nstatic int count = 0;",
+      "values = [0] * 32\ncount = 0"
+    ]
+  },
+  {
+    "id": "queue",
+    "title": "循环队列",
+    "group": "线性结构",
+    "desc": "队首出、队尾入，两个下标沿八个槽位循环。",
+    "guide": "出队两次，再连续入队。尾下标越过最后一个槽位时会回到 0。",
+    "fields": [
+      "values:8",
+      "count",
+      "front"
+    ],
+    "ops": [
+      {
+        "name": "enqueue",
+        "label": "入队",
+        "params": "int value",
+        "body": "int tail = (front + count) % 8\nvalues[tail] = value\ncount = count + 1",
+        "ret": "void",
+        "code": [
+          "void enqueue(int value) {\n    int tail = (front + count) % 8;\n    values[tail] = value;\n    count = count + 1;\n}",
+          "void enqueue(int value) {\n    int tail = (front + count) % 8;\n    values[tail] = value;\n    count = count + 1;\n}",
+          "static void enqueue(int value) {\n    int tail = (front + count) % 8;\n    values[tail] = value;\n    count = count + 1;\n}",
+          "def enqueue(value):\n    global count\n    tail = (front + count) % 8\n    values[tail] = value\n    count = count + 1"
+        ]
+      },
+      {
+        "name": "dequeue",
+        "label": "出队",
+        "params": "",
+        "body": "int first = values[front]\nfront = (front + 1) % 8\ncount = count - 1\nreturn first",
+        "ret": "int",
+        "code": [
+          "int dequeue(void) {\n    int first = values[front];\n    front = (front + 1) % 8;\n    count = count - 1;\n    return first;\n}",
+          "int dequeue() {\n    int first = values[front];\n    front = (front + 1) % 8;\n    count = count - 1;\n    return first;\n}",
+          "static int dequeue() {\n    int first = values[front];\n    front = (front + 1) % 8;\n    count = count - 1;\n    return first;\n}",
+          "def dequeue():\n    global count, front\n    first = values[front]\n    front = (front + 1) % 8\n    count = count - 1\n    return first"
+        ]
+      },
+      {
+        "name": "frontValue",
+        "label": "读取队首",
+        "params": "",
+        "body": "return values[front]",
+        "ret": "int",
+        "code": [
+          "int frontValue(void) {\n    return values[front];\n}",
+          "int frontValue() {\n    return values[front];\n}",
+          "static int frontValue() {\n    return values[front];\n}",
+          "def frontValue():\n    return values[front]"
+        ]
+      },
+      {
+        "name": "eraseQueueAt",
+        "label": "移除所选元素",
+        "params": "int slot",
+        "ret": "void",
+        "body": "offset = (slot - front + 8) % 8\nif offset >= count:\n    return\nwhile offset + 1 < count:\n    values[(front + offset) % 8] = values[(front + offset + 1) % 8]\n    offset += 1\ncount -= 1",
+        "code": [
+          "void eraseQueueAt(int slot) {\n    int offset;\n    offset = (slot - front + 8) % 8;\n    if (offset >= count) {\n        return;\n    }\n    while (offset + 1 < count) {\n        values[(front + offset) % 8] = values[(front + offset + 1) % 8];\n        offset += 1;\n    }\n    count -= 1;\n}",
+          "void eraseQueueAt(int slot) {\n    int offset;\n    offset = (slot - front + 8) % 8;\n    if (offset >= count) {\n        return;\n    }\n    while (offset + 1 < count) {\n        values[(front + offset) % 8] = values[(front + offset + 1) % 8];\n        offset += 1;\n    }\n    count -= 1;\n}",
+          "static void eraseQueueAt(int slot) {\n    int offset;\n    offset = (slot - front + 8) % 8;\n    if (offset >= count) {\n        return;\n    }\n    while (offset + 1 < count) {\n        values[(front + offset) % 8] = values[(front + offset + 1) % 8];\n        offset += 1;\n    }\n    count -= 1;\n}",
+          "def eraseQueueAt(slot):\n    global count\n    offset = (slot - front + 8) % 8\n    if offset >= count:\n        return\n    while offset + 1 < count:\n        values[(front + offset) % 8] = values[(front + offset + 1) % 8]\n        offset += 1\n    count -= 1"
+        ]
+      }
+    ],
+    "init": [
+      {
+        "name": "enqueue",
+        "args": [
+          12
+        ]
+      },
+      {
+        "name": "enqueue",
+        "args": [
+          27
+        ]
+      },
+      {
+        "name": "enqueue",
+        "args": [
+          34
+        ]
+      }
+    ],
+    "headers": [
+      "static int values[8];\nstatic int count = 0;\nstatic int front = 0;",
+      "static int values[8];\nstatic int count = 0;\nstatic int front = 0;",
+      "static int[] values = new int[8];\nstatic int count = 0;\nstatic int front = 0;",
+      "values = [0] * 8\ncount = 0\nfront = 0"
+    ]
+  },
+  {
+    "id": "hash",
+    "title": "哈希表",
+    "group": "映射与树",
+    "desc": "用余数定位槽位，遇到冲突就向后探查。",
+    "guide": "加入 9 和 16，它们都从槽 2 开始查找空位。再查找 16，观察探查次数。",
+    "fields": [
+      "values:7",
+      "used:7",
+      "count"
+    ],
+    "ops": [
+      {
+        "name": "findKey",
+        "label": "查找键",
+        "params": "int key",
+        "body": "int slot = ((key % 7) + 7) % 7\nint steps = 0\nwhile steps < 7:\n    if used[slot] == 0:\n        return -1\n    if values[slot] == key:\n        return slot\n    slot = (slot + 1) % 7\n    steps = steps + 1\nreturn -1",
+        "ret": "int",
+        "code": [
+          "int findKey(int key) {\n    int slot = ((key % 7) + 7) % 7;\n    int steps = 0;\n    while (steps < 7) {\n        if (used[slot] == 0) {\n            return -1;\n        }\n        if (values[slot] == key) {\n            return slot;\n        }\n        slot = (slot + 1) % 7;\n        steps = steps + 1;\n    }\n    return -1;\n}",
+          "int findKey(int key) {\n    int slot = ((key % 7) + 7) % 7;\n    int steps = 0;\n    while (steps < 7) {\n        if (used[slot] == 0) {\n            return -1;\n        }\n        if (values[slot] == key) {\n            return slot;\n        }\n        slot = (slot + 1) % 7;\n        steps = steps + 1;\n    }\n    return -1;\n}",
+          "static int findKey(int key) {\n    int slot = ((key % 7) + 7) % 7;\n    int steps = 0;\n    while (steps < 7) {\n        if (used[slot] == 0) {\n            return -1;\n        }\n        if (values[slot] == key) {\n            return slot;\n        }\n        slot = (slot + 1) % 7;\n        steps = steps + 1;\n    }\n    return -1;\n}",
+          "def findKey(key):\n    slot = ((key % 7) + 7) % 7\n    steps = 0\n    while steps < 7:\n        if used[slot] == 0:\n            return -1\n        if values[slot] == key:\n            return slot\n        slot = (slot + 1) % 7\n        steps = steps + 1\n    return -1"
+        ]
+      },
+      {
+        "name": "putKey",
+        "label": "插入键",
+        "params": "int key",
+        "body": "int slot = ((key % 7) + 7) % 7\nint steps = 0\nwhile steps < 7:\n    if used[slot] == 0:\n        used[slot] = 1\n        values[slot] = key\n        count = count + 1\n        return slot\n    if values[slot] == key:\n        return slot\n    slot = (slot + 1) % 7\n    steps = steps + 1\nreturn -1",
+        "ret": "int",
+        "code": [
+          "int putKey(int key) {\n    int slot = ((key % 7) + 7) % 7;\n    int steps = 0;\n    while (steps < 7) {\n        if (used[slot] == 0) {\n            used[slot] = 1;\n            values[slot] = key;\n            count = count + 1;\n            return slot;\n        }\n        if (values[slot] == key) {\n            return slot;\n        }\n        slot = (slot + 1) % 7;\n        steps = steps + 1;\n    }\n    return -1;\n}",
+          "int putKey(int key) {\n    int slot = ((key % 7) + 7) % 7;\n    int steps = 0;\n    while (steps < 7) {\n        if (used[slot] == 0) {\n            used[slot] = 1;\n            values[slot] = key;\n            count = count + 1;\n            return slot;\n        }\n        if (values[slot] == key) {\n            return slot;\n        }\n        slot = (slot + 1) % 7;\n        steps = steps + 1;\n    }\n    return -1;\n}",
+          "static int putKey(int key) {\n    int slot = ((key % 7) + 7) % 7;\n    int steps = 0;\n    while (steps < 7) {\n        if (used[slot] == 0) {\n            used[slot] = 1;\n            values[slot] = key;\n            count = count + 1;\n            return slot;\n        }\n        if (values[slot] == key) {\n            return slot;\n        }\n        slot = (slot + 1) % 7;\n        steps = steps + 1;\n    }\n    return -1;\n}",
+          "def putKey(key):\n    global count\n    slot = ((key % 7) + 7) % 7\n    steps = 0\n    while steps < 7:\n        if used[slot] == 0:\n            used[slot] = 1\n            values[slot] = key\n            count = count + 1\n            return slot\n        if values[slot] == key:\n            return slot\n        slot = (slot + 1) % 7\n        steps = steps + 1\n    return -1"
+        ]
+      },
+      {
+        "name": "eraseSlot",
+        "label": "删除并修复探查序列",
+        "params": "int slot",
+        "ret": "void",
+        "body": "if used[slot] == 0:\n    return\nused[slot] = 0\ncount -= 1\ni = (slot + 1) % 7\nwhile used[i] != 0:\n    key = values[i]\n    used[i] = 0\n    count -= 1\n    putKey(key)\n    i = (i + 1) % 7",
+        "code": [
+          "void eraseSlot(int slot) {\n    int i, key;\n    if (used[slot] == 0) {\n        return;\n    }\n    used[slot] = 0;\n    count -= 1;\n    i = (slot + 1) % 7;\n    while (used[i] != 0) {\n        key = values[i];\n        used[i] = 0;\n        count -= 1;\n        putKey(key);\n        i = (i + 1) % 7;\n    }\n}",
+          "void eraseSlot(int slot) {\n    int i, key;\n    if (used[slot] == 0) {\n        return;\n    }\n    used[slot] = 0;\n    count -= 1;\n    i = (slot + 1) % 7;\n    while (used[i] != 0) {\n        key = values[i];\n        used[i] = 0;\n        count -= 1;\n        putKey(key);\n        i = (i + 1) % 7;\n    }\n}",
+          "static void eraseSlot(int slot) {\n    int i, key;\n    if (used[slot] == 0) {\n        return;\n    }\n    used[slot] = 0;\n    count -= 1;\n    i = (slot + 1) % 7;\n    while (used[i] != 0) {\n        key = values[i];\n        used[i] = 0;\n        count -= 1;\n        putKey(key);\n        i = (i + 1) % 7;\n    }\n}",
+          "def eraseSlot(slot):\n    global count\n    if used[slot] == 0:\n        return\n    used[slot] = 0\n    count -= 1\n    i = (slot + 1) % 7\n    while used[i] != 0:\n        key = values[i]\n        used[i] = 0\n        count -= 1\n        putKey(key)\n        i = (i + 1) % 7"
+        ]
+      }
+    ],
+    "init": [
+      {
+        "name": "putKey",
+        "args": [
+          2
+        ]
+      },
+      {
+        "name": "putKey",
+        "args": [
+          5
+        ]
+      }
+    ],
+    "headers": [
+      "static int values[7];\nstatic int used[7];\nstatic int count = 0;",
+      "static int values[7];\nstatic int used[7];\nstatic int count = 0;",
+      "static int[] values = new int[7];\nstatic int[] used = new int[7];\nstatic int count = 0;",
+      "values = [0] * 7\nused = [0] * 7\ncount = 0"
+    ]
+  },
+  {
+    "id": "bst",
+    "title": "二叉搜索树",
+    "group": "映射与树",
+    "desc": "点选父节点，添加左孩子或右孩子。左子树的值更小，右子树的值可以相等。",
+    "guide": "点选值为 6 的节点，输入 6 并添加右孩子，观察两个同值节点的编号。",
+    "fields": [
+      "values:33",
+      "left:33",
+      "right:33",
+      "count",
+      "root"
+    ],
+    "ops": [
+      {
+        "name": "insertKey",
+        "label": "插入节点",
+        "params": "int key",
+        "body": "if count >= 32:\n    return 0\nint parent = 0\nint index = root\nwhile index != 0:\n    parent = index\n    if key < values[index]:\n        index = left[index]\n    else:\n        index = right[index]\ncount = count + 1\nvalues[count] = key\nif parent == 0:\n    root = count\nelse:\n    if key < values[parent]:\n        left[parent] = count\n    else:\n        right[parent] = count\nreturn count",
+        "ret": "int",
+        "code": [
+          "int insertKey(int key) {\n    if (count >= 32) return 0;\n    int parent = 0;\n    int index = root;\n    while (index != 0) {\n        parent = index;\n        if (key < values[index]) {\n            index = left[index];\n        }\n        else {\n            index = right[index];\n        }\n    }\n    count = count + 1;\n    values[count] = key;\n    if (parent == 0) {\n        root = count;\n    }\n    else {\n        if (key < values[parent]) {\n            left[parent] = count;\n        }\n        else {\n            right[parent] = count;\n        }\n    }\n    return count;\n}",
+          "int insertKey(int key) {\n    if (count >= 32) return 0;\n    int parent = 0;\n    int index = root;\n    while (index != 0) {\n        parent = index;\n        if (key < values[index]) {\n            index = left[index];\n        }\n        else {\n            index = right[index];\n        }\n    }\n    count = count + 1;\n    values[count] = key;\n    if (parent == 0) {\n        root = count;\n    }\n    else {\n        if (key < values[parent]) {\n            left[parent] = count;\n        }\n        else {\n            right[parent] = count;\n        }\n    }\n    return count;\n}",
+          "static int insertKey(int key) {\n    if (count >= 32) return 0;\n    int parent = 0;\n    int index = root;\n    while (index != 0) {\n        parent = index;\n        if (key < values[index]) {\n            index = left[index];\n        }\n        else {\n            index = right[index];\n        }\n    }\n    count = count + 1;\n    values[count] = key;\n    if (parent == 0) {\n        root = count;\n    }\n    else {\n        if (key < values[parent]) {\n            left[parent] = count;\n        }\n        else {\n            right[parent] = count;\n        }\n    }\n    return count;\n}",
+          "def insertKey(key):\n    global count, root\n    if count >= 32:\n        return 0\n    parent = 0\n    index = root\n    while index != 0:\n        parent = index\n        if key < values[index]:\n            index = left[index]\n        else:\n            index = right[index]\n    count = count + 1\n    values[count] = key\n    if parent == 0:\n        root = count\n    else:\n        if key < values[parent]:\n            left[parent] = count\n        else:\n            right[parent] = count\n    return count"
+        ]
+      },
+      {
+        "name": "searchTree",
+        "label": "查找节点",
+        "params": "int key",
+        "body": "int index = root\nwhile index != 0:\n    if key == values[index]:\n        return index\n    if key < values[index]:\n        index = left[index]\n    else:\n        index = right[index]\nreturn 0",
+        "ret": "int",
+        "code": [
+          "int searchTree(int key) {\n    int index = root;\n    while (index != 0) {\n        if (key == values[index]) {\n            return index;\n        }\n        if (key < values[index]) {\n            index = left[index];\n        }\n        else {\n            index = right[index];\n        }\n    }\n    return 0;\n}",
+          "int searchTree(int key) {\n    int index = root;\n    while (index != 0) {\n        if (key == values[index]) {\n            return index;\n        }\n        if (key < values[index]) {\n            index = left[index];\n        }\n        else {\n            index = right[index];\n        }\n    }\n    return 0;\n}",
+          "static int searchTree(int key) {\n    int index = root;\n    while (index != 0) {\n        if (key == values[index]) {\n            return index;\n        }\n        if (key < values[index]) {\n            index = left[index];\n        }\n        else {\n            index = right[index];\n        }\n    }\n    return 0;\n}",
+          "def searchTree(key):\n    index = root\n    while index != 0:\n        if key == values[index]:\n            return index\n        if key < values[index]:\n            index = left[index]\n        else:\n            index = right[index]\n    return 0"
+        ]
+      },
+      {
+        "name": "addChild",
+        "label": "添加指定孩子",
+        "params": "int parent, int side, int key",
+        "ret": "int",
+        "body": "if count >= 32 or not 1 <= parent <= count or side not in (0, 1):\n    return 0\nindex = root\nwhile index and index != parent:\n    index = left[index] if key < values[index] else right[index]\nif not index:\n    return 0\nif side == 0 and (key >= values[parent] or left[parent]):\n    return 0\nif side == 1 and (key < values[parent] or right[parent]):\n    return 0\ncount += 1\nvalues[count] = key\nif side == 0:\n    left[parent] = count\nelse:\n    right[parent] = count\nreturn count",
+        "code": [
+          "int addChild(int parent, int side, int key) {\n    if (count >= 32 || parent < 1 || parent > count || (side != 0 && side != 1)) return 0;\n    int index = root;\n    while (index != 0 && index != parent) {\n        index = key < values[index] ? left[index] : right[index];\n    }\n    if (index == 0) return 0;\n    if (side == 0 && (key >= values[parent] || left[parent] != 0)) return 0;\n    if (side == 1 && (key < values[parent] || right[parent] != 0)) return 0;\n    count++;\n    values[count] = key;\n    if (side == 0) left[parent] = count;\n    else right[parent] = count;\n    return count;\n}",
+          "int addChild(int parent, int side, int key) {\n    if (count >= 32 || parent < 1 || parent > count || (side != 0 && side != 1)) return 0;\n    int index = root;\n    while (index != 0 && index != parent) {\n        index = key < values[index] ? left[index] : right[index];\n    }\n    if (index == 0) return 0;\n    if (side == 0 && (key >= values[parent] || left[parent] != 0)) return 0;\n    if (side == 1 && (key < values[parent] || right[parent] != 0)) return 0;\n    count++;\n    values[count] = key;\n    if (side == 0) left[parent] = count;\n    else right[parent] = count;\n    return count;\n}",
+          "static int addChild(int parent, int side, int key) {\n    if (count >= 32 || parent < 1 || parent > count || (side != 0 && side != 1)) return 0;\n    int index = root;\n    while (index != 0 && index != parent) {\n        index = key < values[index] ? left[index] : right[index];\n    }\n    if (index == 0) return 0;\n    if (side == 0 && (key >= values[parent] || left[parent] != 0)) return 0;\n    if (side == 1 && (key < values[parent] || right[parent] != 0)) return 0;\n    count++;\n    values[count] = key;\n    if (side == 0) left[parent] = count;\n    else right[parent] = count;\n    return count;\n}",
+          "def addChild(parent, side, key):\n    global count\n    if count >= 32 or not 1 <= parent <= count or side not in (0, 1):\n        return 0\n    index = root\n    while index and index != parent:\n        index = left[index] if key < values[index] else right[index]\n    if not index:\n        return 0\n    if side == 0 and (key >= values[parent] or left[parent]):\n        return 0\n    if side == 1 and (key < values[parent] or right[parent]):\n        return 0\n    count += 1\n    values[count] = key\n    if side == 0:\n        left[parent] = count\n    else:\n        right[parent] = count\n    return count"
+        ]
+      },
+      {
+        "name": "cutBst",
+        "label": "断开父子连线",
+        "params": "int parent, int child",
+        "ret": "void",
+        "body": "editing = 1\nif left[parent] == child:\n    left[parent] = 0\nelse:\n    right[parent] = 0",
+        "code": [
+          "void cutBst(int parent, int child) {\n    editing = 1;\n    if (left[parent] == child) {\n        left[parent] = 0;\n    } else {\n        right[parent] = 0;\n    }\n}",
+          "void cutBst(int parent, int child) {\n    editing = 1;\n    if (left[parent] == child) {\n        left[parent] = 0;\n    } else {\n        right[parent] = 0;\n    }\n}",
+          "static void cutBst(int parent, int child) {\n    editing = 1;\n    if (left[parent] == child) {\n        left[parent] = 0;\n    } else {\n        right[parent] = 0;\n    }\n}",
+          "def cutBst(parent, child):\n    global editing\n    editing = 1\n    if left[parent] == child:\n        left[parent] = 0\n    else:\n        right[parent] = 0"
+        ]
+      },
+      {
+        "name": "eraseBst",
+        "label": "删除节点并断开相邻连线",
+        "params": "int node",
+        "ret": "void",
+        "body": "missing[node] = 1\nediting = 1\ni = 1\nwhile i <= count:\n    if left[i] == node:\n        left[i] = 0\n    if right[i] == node:\n        right[i] = 0\n    i += 1\nleft[node] = 0\nright[node] = 0\nif root == node:\n    root = 0",
+        "code": [
+          "void eraseBst(int node) {\n    int i;\n    missing[node] = 1;\n    editing = 1;\n    i = 1;\n    while (i <= count) {\n        if (left[i] == node) {\n            left[i] = 0;\n        }\n        if (right[i] == node) {\n            right[i] = 0;\n        }\n        i += 1;\n    }\n    left[node] = 0;\n    right[node] = 0;\n    if (root == node) {\n        root = 0;\n    }\n}",
+          "void eraseBst(int node) {\n    int i;\n    missing[node] = 1;\n    editing = 1;\n    i = 1;\n    while (i <= count) {\n        if (left[i] == node) {\n            left[i] = 0;\n        }\n        if (right[i] == node) {\n            right[i] = 0;\n        }\n        i += 1;\n    }\n    left[node] = 0;\n    right[node] = 0;\n    if (root == node) {\n        root = 0;\n    }\n}",
+          "static void eraseBst(int node) {\n    int i;\n    missing[node] = 1;\n    editing = 1;\n    i = 1;\n    while (i <= count) {\n        if (left[i] == node) {\n            left[i] = 0;\n        }\n        if (right[i] == node) {\n            right[i] = 0;\n        }\n        i += 1;\n    }\n    left[node] = 0;\n    right[node] = 0;\n    if (root == node) {\n        root = 0;\n    }\n}",
+          "def eraseBst(node):\n    global editing, root\n    missing[node] = 1\n    editing = 1\n    i = 1\n    while i <= count:\n        if left[i] == node:\n            left[i] = 0\n        if right[i] == node:\n            right[i] = 0\n        i += 1\n    left[node] = 0\n    right[node] = 0\n    if root == node:\n        root = 0"
+        ]
+      },
+      {
+        "name": "rebuildBst",
+        "label": "用剩余节点重建",
+        "params": "",
+        "ret": "void",
+        "body": "i = 1\nn = 0\nwhile i <= count:\n    if missing[i] == 0:\n        saved[n] = values[i]\n        n += 1\n    missing[i] = 0\n    left[i] = 0\n    right[i] = 0\n    i += 1\ncount = 0\nediting = 0\nroot = 0\ni = 0\nwhile i < n:\n    insertKey(saved[i])\n    i += 1",
+        "code": [
+          "void rebuildBst() {\n    int i, n;\n    int saved[33] = {0};\n    i = 1;\n    n = 0;\n    while (i <= count) {\n        if (missing[i] == 0) {\n            saved[n] = values[i];\n            n += 1;\n        }\n        missing[i] = 0;\n        left[i] = 0;\n        right[i] = 0;\n        i += 1;\n    }\n    count = 0;\n    editing = 0;\n    root = 0;\n    i = 0;\n    while (i < n) {\n        insertKey(saved[i]);\n        i += 1;\n    }\n}",
+          "void rebuildBst() {\n    int i, n;\n    int saved[33] = {0};\n    i = 1;\n    n = 0;\n    while (i <= count) {\n        if (missing[i] == 0) {\n            saved[n] = values[i];\n            n += 1;\n        }\n        missing[i] = 0;\n        left[i] = 0;\n        right[i] = 0;\n        i += 1;\n    }\n    count = 0;\n    editing = 0;\n    root = 0;\n    i = 0;\n    while (i < n) {\n        insertKey(saved[i]);\n        i += 1;\n    }\n}",
+          "static void rebuildBst() {\n    int i, n;\n    int[] saved = new int[33];\n    i = 1;\n    n = 0;\n    while (i <= count) {\n        if (missing[i] == 0) {\n            saved[n] = values[i];\n            n += 1;\n        }\n        missing[i] = 0;\n        left[i] = 0;\n        right[i] = 0;\n        i += 1;\n    }\n    count = 0;\n    editing = 0;\n    root = 0;\n    i = 0;\n    while (i < n) {\n        insertKey(saved[i]);\n        i += 1;\n    }\n}",
+          "def rebuildBst():\n    global count, editing, root\n    saved = [0] * 33\n    i = 1\n    n = 0\n    while i <= count:\n        if missing[i] == 0:\n            saved[n] = values[i]\n            n += 1\n        missing[i] = 0\n        left[i] = 0\n        right[i] = 0\n        i += 1\n    count = 0\n    editing = 0\n    root = 0\n    i = 0\n    while i < n:\n        insertKey(saved[i])\n        i += 1"
+        ]
+      }
+    ],
+    "init": [
+      {
+        "name": "insertKey",
+        "args": [
+          8
+        ]
+      },
+      {
+        "name": "insertKey",
+        "args": [
+          3
+        ]
+      },
+      {
+        "name": "insertKey",
+        "args": [
+          12
+        ]
+      },
+      {
+        "name": "insertKey",
+        "args": [
+          1
+        ]
+      },
+      {
+        "name": "insertKey",
+        "args": [
+          6
+        ]
+      }
+    ],
+    "headers": [
+      "static int values[33];\nstatic int left[33];\nstatic int right[33];\nstatic int count = 0;\nstatic int root = 0;\nstatic int missing[33];\nstatic int editing = 0;",
+      "static int values[33];\nstatic int left[33];\nstatic int right[33];\nstatic int count = 0;\nstatic int root = 0;\nstatic int missing[33];\nstatic int editing = 0;",
+      "static int[] values = new int[33];\nstatic int[] left = new int[33];\nstatic int[] right = new int[33];\nstatic int count = 0;\nstatic int root = 0;\nstatic int[] missing = new int[33];\nstatic int editing = 0;",
+      "values = [0] * 33\nleft = [0] * 33\nright = [0] * 33\ncount = 0\nroot = 0\nmissing = [0] * 33\nediting = 0"
+    ]
+  },
+  {
+    "id": "heap",
+    "title": "最小堆",
+    "group": "映射与树",
+    "desc": "父节点小于等于孩子，堆顶总是当前最小值。",
+    "guide": "插入 1，观察它怎样沿父节点上浮。取出堆顶后，观察末尾元素的下沉过程。",
+    "fields": [
+      "values:32",
+      "count"
+    ],
+    "ops": [
+      {
+        "name": "heapPush",
+        "label": "插入堆",
+        "params": "int value",
+        "body": "int i = count\ncount = count + 1\nwhile i > 0:\n    int parent = (i - 1) / 2\n    if values[parent] <= value:\n        break\n    values[i] = values[parent]\n    i = parent\nvalues[i] = value",
+        "ret": "void",
+        "code": [
+          "void heapPush(int value) {\n    int i = count;\n    count = count + 1;\n    while (i > 0) {\n        int parent = (i - 1) / 2;\n        if (values[parent] <= value) {\n            break;\n        }\n        values[i] = values[parent];\n        i = parent;\n    }\n    values[i] = value;\n}",
+          "void heapPush(int value) {\n    int i = count;\n    count = count + 1;\n    while (i > 0) {\n        int parent = (i - 1) / 2;\n        if (values[parent] <= value) {\n            break;\n        }\n        values[i] = values[parent];\n        i = parent;\n    }\n    values[i] = value;\n}",
+          "static void heapPush(int value) {\n    int i = count;\n    count = count + 1;\n    while (i > 0) {\n        int parent = (i - 1) / 2;\n        if (values[parent] <= value) {\n            break;\n        }\n        values[i] = values[parent];\n        i = parent;\n    }\n    values[i] = value;\n}",
+          "def heapPush(value):\n    global count\n    i = count\n    count = count + 1\n    while i > 0:\n        parent = (i - 1) // 2\n        if values[parent] <= value:\n            break\n        values[i] = values[parent]\n        i = parent\n    values[i] = value"
+        ]
+      },
+      {
+        "name": "heapPop",
+        "label": "取出堆顶",
+        "params": "",
+        "body": "int minimum = values[0]\ncount = count - 1\nint last = values[count]\nint i = 0\nwhile 2 * i + 1 < count:\n    int child = 2 * i + 1\n    if child + 1 < count:\n        if values[child + 1] < values[child]:\n            child = child + 1\n    if last <= values[child]:\n        break\n    values[i] = values[child]\n    i = child\nvalues[i] = last\nreturn minimum",
+        "ret": "int",
+        "code": [
+          "int heapPop(void) {\n    int minimum = values[0];\n    count = count - 1;\n    int last = values[count];\n    int i = 0;\n    while (2 * i + 1 < count) {\n        int child = 2 * i + 1;\n        if (child + 1 < count) {\n            if (values[child + 1] < values[child]) {\n                child = child + 1;\n            }\n        }\n        if (last <= values[child]) {\n            break;\n        }\n        values[i] = values[child];\n        i = child;\n    }\n    values[i] = last;\n    return minimum;\n}",
+          "int heapPop() {\n    int minimum = values[0];\n    count = count - 1;\n    int last = values[count];\n    int i = 0;\n    while (2 * i + 1 < count) {\n        int child = 2 * i + 1;\n        if (child + 1 < count) {\n            if (values[child + 1] < values[child]) {\n                child = child + 1;\n            }\n        }\n        if (last <= values[child]) {\n            break;\n        }\n        values[i] = values[child];\n        i = child;\n    }\n    values[i] = last;\n    return minimum;\n}",
+          "static int heapPop() {\n    int minimum = values[0];\n    count = count - 1;\n    int last = values[count];\n    int i = 0;\n    while (2 * i + 1 < count) {\n        int child = 2 * i + 1;\n        if (child + 1 < count) {\n            if (values[child + 1] < values[child]) {\n                child = child + 1;\n            }\n        }\n        if (last <= values[child]) {\n            break;\n        }\n        values[i] = values[child];\n        i = child;\n    }\n    values[i] = last;\n    return minimum;\n}",
+          "def heapPop():\n    global count\n    minimum = values[0]\n    count = count - 1\n    last = values[count]\n    i = 0\n    while 2 * i + 1 < count:\n        child = 2 * i + 1\n        if child + 1 < count:\n            if values[child + 1] < values[child]:\n                child = child + 1\n        if last <= values[child]:\n            break\n        values[i] = values[child]\n        i = child\n    values[i] = last\n    return minimum"
+        ]
+      },
+      {
+        "name": "cutHeap",
+        "label": "断开父子连线",
+        "params": "int parent, int child",
+        "ret": "void",
+        "body": "editing = 1\ncut[child] = 1",
+        "code": [
+          "void cutHeap(int parent, int child) {\n    editing = 1;\n    cut[child] = 1;\n}",
+          "void cutHeap(int parent, int child) {\n    editing = 1;\n    cut[child] = 1;\n}",
+          "static void cutHeap(int parent, int child) {\n    editing = 1;\n    cut[child] = 1;\n}",
+          "def cutHeap(parent, child):\n    global editing\n    editing = 1\n    cut[child] = 1"
+        ]
+      },
+      {
+        "name": "eraseHeap",
+        "label": "删除节点并断开相邻连线",
+        "params": "int node",
+        "ret": "void",
+        "body": "missing[node] = 1\nediting = 1",
+        "code": [
+          "void eraseHeap(int node) {\n    missing[node] = 1;\n    editing = 1;\n}",
+          "void eraseHeap(int node) {\n    missing[node] = 1;\n    editing = 1;\n}",
+          "static void eraseHeap(int node) {\n    missing[node] = 1;\n    editing = 1;\n}",
+          "def eraseHeap(node):\n    global editing\n    missing[node] = 1\n    editing = 1"
+        ]
+      },
+      {
+        "name": "rebuildHeap",
+        "label": "用剩余节点重建",
+        "params": "",
+        "ret": "void",
+        "body": "i = 0\nn = 0\nwhile i < count:\n    if missing[i] == 0:\n        saved[n] = values[i]\n        n += 1\n    missing[i] = 0\n    cut[i] = 0\n    i += 1\ncount = 0\nediting = 0\ni = 0\nwhile i < n:\n    heapPush(saved[i])\n    i += 1",
+        "code": [
+          "void rebuildHeap() {\n    int i, n;\n    int saved[33] = {0};\n    i = 0;\n    n = 0;\n    while (i < count) {\n        if (missing[i] == 0) {\n            saved[n] = values[i];\n            n += 1;\n        }\n        missing[i] = 0;\n        cut[i] = 0;\n        i += 1;\n    }\n    count = 0;\n    editing = 0;\n    i = 0;\n    while (i < n) {\n        heapPush(saved[i]);\n        i += 1;\n    }\n}",
+          "void rebuildHeap() {\n    int i, n;\n    int saved[33] = {0};\n    i = 0;\n    n = 0;\n    while (i < count) {\n        if (missing[i] == 0) {\n            saved[n] = values[i];\n            n += 1;\n        }\n        missing[i] = 0;\n        cut[i] = 0;\n        i += 1;\n    }\n    count = 0;\n    editing = 0;\n    i = 0;\n    while (i < n) {\n        heapPush(saved[i]);\n        i += 1;\n    }\n}",
+          "static void rebuildHeap() {\n    int i, n;\n    int[] saved = new int[33];\n    i = 0;\n    n = 0;\n    while (i < count) {\n        if (missing[i] == 0) {\n            saved[n] = values[i];\n            n += 1;\n        }\n        missing[i] = 0;\n        cut[i] = 0;\n        i += 1;\n    }\n    count = 0;\n    editing = 0;\n    i = 0;\n    while (i < n) {\n        heapPush(saved[i]);\n        i += 1;\n    }\n}",
+          "def rebuildHeap():\n    global count, editing\n    saved = [0] * 33\n    i = 0\n    n = 0\n    while i < count:\n        if missing[i] == 0:\n            saved[n] = values[i]\n            n += 1\n        missing[i] = 0\n        cut[i] = 0\n        i += 1\n    count = 0\n    editing = 0\n    i = 0\n    while i < n:\n        heapPush(saved[i])\n        i += 1"
+        ]
+      }
+    ],
+    "init": [
+      {
+        "name": "heapPush",
+        "args": [
+          4
+        ]
+      },
+      {
+        "name": "heapPush",
+        "args": [
+          11
+        ]
+      },
+      {
+        "name": "heapPush",
+        "args": [
+          8
+        ]
+      },
+      {
+        "name": "heapPush",
+        "args": [
+          20
+        ]
+      },
+      {
+        "name": "heapPush",
+        "args": [
+          15
+        ]
+      }
+    ],
+    "headers": [
+      "static int values[32];\nstatic int count = 0;\nstatic int missing[33];\nstatic int editing = 0;\nstatic int cut[33];",
+      "static int values[32];\nstatic int count = 0;\nstatic int missing[33];\nstatic int editing = 0;\nstatic int cut[33];",
+      "static int[] values = new int[32];\nstatic int count = 0;\nstatic int[] missing = new int[33];\nstatic int editing = 0;\nstatic int[] cut = new int[33];",
+      "values = [0] * 32\ncount = 0\nmissing = [0] * 33\nediting = 0\ncut = [0] * 33"
+    ]
+  },
+  {
+    "id": "graph",
+    "title": "无向图",
+    "group": "图结构",
+    "desc": "一条无向边对应邻接矩阵里对称的两个位置。",
+    "guide": "从一个顶点拖到另一个顶点来连边。选择起点后，按广度优先访问，观察队列与访问顺序。",
+    "fields": [
+      "edges:25",
+      "order:5",
+      "visitedCount"
+    ],
+    "ops": [
+      {
+        "name": "setEdge",
+        "label": "设置边",
+        "params": "int fromId, int toId, int exists",
+        "body": "edges[fromId * 16 + toId] = exists\nedges[toId * 16 + fromId] = exists\nvisitedCount = 0",
+        "ret": "void",
+        "code": [
+          "void setEdge(int fromId, int toId, int exists) {\n    edges[fromId * 16 + toId] = exists;\n    edges[toId * 16 + fromId] = exists;\n    visitedCount = 0;\n}",
+          "void setEdge(int fromId, int toId, int exists) {\n    edges[fromId * 16 + toId] = exists;\n    edges[toId * 16 + fromId] = exists;\n    visitedCount = 0;\n}",
+          "static void setEdge(int fromId, int toId, int exists) {\n    edges[fromId * 16 + toId] = exists;\n    edges[toId * 16 + fromId] = exists;\n    visitedCount = 0;\n}",
+          "def setEdge(fromId, toId, exists):\n    global visitedCount\n    edges[fromId * 16 + toId] = exists\n    edges[toId * 16 + fromId] = exists\n    visitedCount = 0"
+        ]
+      },
+      {
+        "name": "breadthFirst",
+        "label": "广度优先遍历",
+        "params": "int start",
+        "body": "localArray seen 5\nlocalArray queue 5\nint read = 0\nint write = 1\nqueue[0] = start\nseen[start] = 1\nvisitedCount = 0\nwhile read < write:\n    int current = queue[read]\n    read = read + 1\n    order[visitedCount] = current\n    visitedCount = visitedCount + 1\n    int other = 0\n    while other < vertices:\n        if edges[current * 16 + other] == 1:\n            if seen[other] == 0:\n                seen[other] = 1\n                queue[write] = other\n                write = write + 1\n        other = other + 1",
+        "ret": "void",
+        "code": [
+          "void breadthFirst(int start) {\n    int seen[16] = {0};\n    int queue[16] = {0};\n    int read = 0;\n    int write = 1;\n    queue[0] = start;\n    seen[start] = 1;\n    visitedCount = 0;\n    while (read < write) {\n        int current = queue[read];\n        read = read + 1;\n        order[visitedCount] = current;\n        visitedCount = visitedCount + 1;\n        int other = 0;\n        while (other < vertices) {\n            if (edges[current * 16 + other] == 1) {\n                if (seen[other] == 0) {\n                    seen[other] = 1;\n                    queue[write] = other;\n                    write = write + 1;\n                }\n            }\n            other = other + 1;\n        }\n    }\n}",
+          "void breadthFirst(int start) {\n    int seen[16] = {0};\n    int queue[16] = {0};\n    int read = 0;\n    int write = 1;\n    queue[0] = start;\n    seen[start] = 1;\n    visitedCount = 0;\n    while (read < write) {\n        int current = queue[read];\n        read = read + 1;\n        order[visitedCount] = current;\n        visitedCount = visitedCount + 1;\n        int other = 0;\n        while (other < vertices) {\n            if (edges[current * 16 + other] == 1) {\n                if (seen[other] == 0) {\n                    seen[other] = 1;\n                    queue[write] = other;\n                    write = write + 1;\n                }\n            }\n            other = other + 1;\n        }\n    }\n}",
+          "static void breadthFirst(int start) {\n    int[] seen = new int[16];\n    int[] queue = new int[16];\n    int read = 0;\n    int write = 1;\n    queue[0] = start;\n    seen[start] = 1;\n    visitedCount = 0;\n    while (read < write) {\n        int current = queue[read];\n        read = read + 1;\n        order[visitedCount] = current;\n        visitedCount = visitedCount + 1;\n        int other = 0;\n        while (other < vertices) {\n            if (edges[current * 16 + other] == 1) {\n                if (seen[other] == 0) {\n                    seen[other] = 1;\n                    queue[write] = other;\n                    write = write + 1;\n                }\n            }\n            other = other + 1;\n        }\n    }\n}",
+          "def breadthFirst(start):\n    global visitedCount\n    seen = [0] * 16\n    queue = [0] * 16\n    read = 0\n    write = 1\n    queue[0] = start\n    seen[start] = 1\n    visitedCount = 0\n    while read < write:\n        current = queue[read]\n        read = read + 1\n        order[visitedCount] = current\n        visitedCount = visitedCount + 1\n        other = 0\n        while other < vertices:\n            if edges[current * 16 + other] == 1:\n                if seen[other] == 0:\n                    seen[other] = 1\n                    queue[write] = other\n                    write = write + 1\n            other = other + 1"
+        ]
+      },
+      {
+        "name": "removeVertex",
+        "label": "删除顶点",
+        "params": "int id",
+        "ret": "void",
+        "body": "",
+        "code": [
+          "void removeVertex(int id) {\n    for (int j = 0; j < vertices; j++) {\n        setEdge(id, j, 0);\n    }\n    active[id] = 0;\n}",
+          "void removeVertex(int id) {\n    for (int j = 0; j < vertices; j++) {\n        setEdge(id, j, 0);\n    }\n    active[id] = 0;\n}",
+          "static void removeVertex(int id) {\n    for (int j = 0; j < vertices; j++) {\n        setEdge(id, j, 0);\n    }\n    active[id] = 0;\n}",
+          "def removeVertex(id):\n    for j in range(vertices):\n        setEdge(id, j, 0)\n    active[id] = 0"
+        ]
+      },
+      {
+        "name": "addVertex",
+        "label": "新建顶点",
+        "params": "",
+        "ret": "void",
+        "body": "i = 0\nwhile i < vertices and active[i] != 0:\n    i += 1\nif i == 16:\n    return\nif i == vertices:\n    vertices += 1\nactive[i] = 1\nvisitedCount = 0",
+        "code": [
+          "void addVertex() {\n    int i;\n    i = 0;\n    while (i < vertices && active[i] != 0) {\n        i += 1;\n    }\n    if (i == 16) {\n        return;\n    }\n    if (i == vertices) {\n        vertices += 1;\n    }\n    active[i] = 1;\n    visitedCount = 0;\n}",
+          "void addVertex() {\n    int i;\n    i = 0;\n    while (i < vertices && active[i] != 0) {\n        i += 1;\n    }\n    if (i == 16) {\n        return;\n    }\n    if (i == vertices) {\n        vertices += 1;\n    }\n    active[i] = 1;\n    visitedCount = 0;\n}",
+          "static void addVertex() {\n    int i;\n    i = 0;\n    while (i < vertices && active[i] != 0) {\n        i += 1;\n    }\n    if (i == 16) {\n        return;\n    }\n    if (i == vertices) {\n        vertices += 1;\n    }\n    active[i] = 1;\n    visitedCount = 0;\n}",
+          "def addVertex():\n    global vertices, visitedCount\n    i = 0\n    while i < vertices and active[i] != 0:\n        i += 1\n    if i == 16:\n        return\n    if i == vertices:\n        vertices += 1\n    active[i] = 1\n    visitedCount = 0"
+        ]
+      }
+    ],
+    "init": [
+      {
+        "name": "setEdge",
+        "args": [
+          0,
+          1,
+          1
+        ]
+      },
+      {
+        "name": "setEdge",
+        "args": [
+          0,
+          2,
+          1
+        ]
+      },
+      {
+        "name": "setEdge",
+        "args": [
+          1,
+          3,
+          1
+        ]
+      }
+    ],
+    "headers": [
+      "static int edges[256];\nstatic int order[16];\nstatic int visitedCount = 0;\nstatic int active[16] = {1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0};\nstatic int vertices = 5;",
+      "static int edges[256];\nstatic int order[16];\nstatic int visitedCount = 0;\nstatic int active[16] = {1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0};\nstatic int vertices = 5;",
+      "static int[] edges = new int[256];\nstatic int[] order = new int[16];\nstatic int visitedCount = 0;\nstatic int[] active = {1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0};\nstatic int vertices = 5;",
+      "edges = [0] * 256\norder = [0] * 16\nvisitedCount = 0\nactive = [1] * 5 + [0] * 11\nvertices = 5"
+    ]
+  },
+  {
+    "id": "sort",
+    "title": "冒泡排序",
+    "group": "排序与查找",
+    "desc": "比较相邻元素，把较大的值逐步送到右侧。",
+    "guide": "按「比较下一对」逐步执行，观察每一趟结束时，最大值停在哪里。",
+    "fields": [
+      "values:32",
+      "count",
+      "roundIndex",
+      "cursor"
+    ],
+    "ops": [
+      {
+        "name": "appendValue",
+        "label": "末尾追加",
+        "params": "int value",
+        "body": "values[count] = value\ncount = count + 1",
+        "ret": "void",
+        "code": [
+          "void appendValue(int value) {\n    values[count] = value;\n    count = count + 1;\n}",
+          "void appendValue(int value) {\n    values[count] = value;\n    count = count + 1;\n}",
+          "static void appendValue(int value) {\n    values[count] = value;\n    count = count + 1;\n}",
+          "def appendValue(value):\n    global count\n    values[count] = value\n    count = count + 1"
+        ]
+      },
+      {
+        "name": "bubbleStep",
+        "label": "比较下一对",
+        "params": "",
+        "body": "if values[cursor] > values[cursor + 1]:\n    int saved = values[cursor]\n    values[cursor] = values[cursor + 1]\n    values[cursor + 1] = saved\ncursor = cursor + 1\nif cursor == count - roundIndex - 1:\n    cursor = 0\n    roundIndex = roundIndex + 1",
+        "ret": "void",
+        "code": [
+          "void bubbleStep(void) {\n    if (values[cursor] > values[cursor + 1]) {\n        int saved = values[cursor];\n        values[cursor] = values[cursor + 1];\n        values[cursor + 1] = saved;\n    }\n    cursor = cursor + 1;\n    if (cursor == count - roundIndex - 1) {\n        cursor = 0;\n        roundIndex = roundIndex + 1;\n    }\n}",
+          "void bubbleStep() {\n    if (values[cursor] > values[cursor + 1]) {\n        int saved = values[cursor];\n        values[cursor] = values[cursor + 1];\n        values[cursor + 1] = saved;\n    }\n    cursor = cursor + 1;\n    if (cursor == count - roundIndex - 1) {\n        cursor = 0;\n        roundIndex = roundIndex + 1;\n    }\n}",
+          "static void bubbleStep() {\n    if (values[cursor] > values[cursor + 1]) {\n        int saved = values[cursor];\n        values[cursor] = values[cursor + 1];\n        values[cursor + 1] = saved;\n    }\n    cursor = cursor + 1;\n    if (cursor == count - roundIndex - 1) {\n        cursor = 0;\n        roundIndex = roundIndex + 1;\n    }\n}",
+          "def bubbleStep():\n    global roundIndex, cursor\n    if values[cursor] > values[cursor + 1]:\n        saved = values[cursor]\n        values[cursor] = values[cursor + 1]\n        values[cursor + 1] = saved\n    cursor = cursor + 1\n    if cursor == count - roundIndex - 1:\n        cursor = 0\n        roundIndex = roundIndex + 1"
+        ]
+      },
+      {
+        "name": "eraseAt",
+        "label": "删除所选",
+        "params": "int index",
+        "body": "int i = index\nwhile i + 1 < count:\n    values[i] = values[i + 1]\n    i = i + 1\ncount = count - 1",
+        "ret": "void",
+        "code": [
+          "void eraseAt(int index) {\n    int i = index;\n    while (i + 1 < count) {\n        values[i] = values[i + 1];\n        i = i + 1;\n    }\n    count = count - 1;\n}",
+          "void eraseAt(int index) {\n    int i = index;\n    while (i + 1 < count) {\n        values[i] = values[i + 1];\n        i = i + 1;\n    }\n    count = count - 1;\n}",
+          "static void eraseAt(int index) {\n    int i = index;\n    while (i + 1 < count) {\n        values[i] = values[i + 1];\n        i = i + 1;\n    }\n    count = count - 1;\n}",
+          "def eraseAt(index):\n    global count\n    i = index\n    while i + 1 < count:\n        values[i] = values[i + 1]\n        i = i + 1\n    count = count - 1"
+        ]
+      },
+      {
+        "name": "resetPass",
+        "label": "从第一对重新比较",
+        "params": "",
+        "ret": "void",
+        "body": "roundIndex = 0\ncursor = 0",
+        "code": [
+          "void resetPass() {\n    roundIndex = 0;\n    cursor = 0;\n}",
+          "void resetPass() {\n    roundIndex = 0;\n    cursor = 0;\n}",
+          "static void resetPass() {\n    roundIndex = 0;\n    cursor = 0;\n}",
+          "def resetPass():\n    global roundIndex, cursor\n    roundIndex = 0\n    cursor = 0"
+        ]
+      },
+      {
+        "name": "appendSort",
+        "label": "末尾追加",
+        "params": "int value",
+        "ret": "void",
+        "body": "appendValue(value)\nresetPass()",
+        "code": [
+          "void appendSort(int value) {\n    appendValue(value);\n    resetPass();\n}",
+          "void appendSort(int value) {\n    appendValue(value);\n    resetPass();\n}",
+          "static void appendSort(int value) {\n    appendValue(value);\n    resetPass();\n}",
+          "def appendSort(value):\n    appendValue(value)\n    resetPass()"
+        ]
+      },
+      {
+        "name": "eraseSort",
+        "label": "删除所选",
+        "params": "int index",
+        "ret": "void",
+        "body": "eraseAt(index)\nresetPass()",
+        "code": [
+          "void eraseSort(int index) {\n    eraseAt(index);\n    resetPass();\n}",
+          "void eraseSort(int index) {\n    eraseAt(index);\n    resetPass();\n}",
+          "static void eraseSort(int index) {\n    eraseAt(index);\n    resetPass();\n}",
+          "def eraseSort(index):\n    eraseAt(index)\n    resetPass()"
+        ]
+      }
+    ],
+    "init": [
+      {
+        "name": "appendValue",
+        "args": [
+          34
+        ]
+      },
+      {
+        "name": "appendValue",
+        "args": [
+          12
+        ]
+      },
+      {
+        "name": "appendValue",
+        "args": [
+          48
+        ]
+      },
+      {
+        "name": "appendValue",
+        "args": [
+          8
+        ]
+      },
+      {
+        "name": "appendValue",
+        "args": [
+          27
+        ]
+      }
+    ],
+    "headers": [
+      "static int values[32];\nstatic int count = 0;\nstatic int roundIndex = 0;\nstatic int cursor = 0;",
+      "static int values[32];\nstatic int count = 0;\nstatic int roundIndex = 0;\nstatic int cursor = 0;",
+      "static int[] values = new int[32];\nstatic int count = 0;\nstatic int roundIndex = 0;\nstatic int cursor = 0;",
+      "values = [0] * 32\ncount = 0\nroundIndex = 0\ncursor = 0"
+    ]
+  },
+  {
+    "id": "search",
+    "title": "二分查找",
+    "group": "排序与查找",
+    "desc": "在有序数组中比较中点，每次缩小候选区间。",
+    "guide": "输入 27 开始查找。每点一次「比较中点」就更新一次边界，再用 26 试试查找失败的情况。",
+    "fields": [
+      "values:32",
+      "count",
+      "low",
+      "high",
+      "target",
+      "found"
+    ],
+    "ops": [
+      {
+        "name": "appendValue",
+        "label": "末尾追加",
+        "params": "int value",
+        "body": "values[count] = value\ncount = count + 1",
+        "ret": "void",
+        "code": [
+          "void appendValue(int value) {\n    values[count] = value;\n    count = count + 1;\n}",
+          "void appendValue(int value) {\n    values[count] = value;\n    count = count + 1;\n}",
+          "static void appendValue(int value) {\n    values[count] = value;\n    count = count + 1;\n}",
+          "def appendValue(value):\n    global count\n    values[count] = value\n    count = count + 1"
+        ]
+      },
+      {
+        "name": "beginSearch",
+        "label": "开始查找",
+        "params": "int key",
+        "body": "target = key\nlow = 0\nhigh = count - 1\nfound = -1",
+        "ret": "void",
+        "code": [
+          "void beginSearch(int key) {\n    target = key;\n    low = 0;\n    high = count - 1;\n    found = -1;\n}",
+          "void beginSearch(int key) {\n    target = key;\n    low = 0;\n    high = count - 1;\n    found = -1;\n}",
+          "static void beginSearch(int key) {\n    target = key;\n    low = 0;\n    high = count - 1;\n    found = -1;\n}",
+          "def beginSearch(key):\n    global low, high, target, found\n    target = key\n    low = 0\n    high = count - 1\n    found = -1"
+        ]
+      },
+      {
+        "name": "binaryStep",
+        "label": "比较中点",
+        "params": "",
+        "body": "int mid = (low + high) / 2\nif values[mid] == target:\n    found = mid\nelse:\n    if values[mid] < target:\n        low = mid + 1\n    else:\n        high = mid - 1",
+        "ret": "void",
+        "code": [
+          "void binaryStep(void) {\n    int mid = (low + high) / 2;\n    if (values[mid] == target) {\n        found = mid;\n    }\n    else {\n        if (values[mid] < target) {\n            low = mid + 1;\n        }\n        else {\n            high = mid - 1;\n        }\n    }\n}",
+          "void binaryStep() {\n    int mid = (low + high) / 2;\n    if (values[mid] == target) {\n        found = mid;\n    }\n    else {\n        if (values[mid] < target) {\n            low = mid + 1;\n        }\n        else {\n            high = mid - 1;\n        }\n    }\n}",
+          "static void binaryStep() {\n    int mid = (low + high) / 2;\n    if (values[mid] == target) {\n        found = mid;\n    }\n    else {\n        if (values[mid] < target) {\n            low = mid + 1;\n        }\n        else {\n            high = mid - 1;\n        }\n    }\n}",
+          "def binaryStep():\n    global low, high, found\n    mid = (low + high) // 2\n    if values[mid] == target:\n        found = mid\n    else:\n        if values[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1"
+        ]
+      },
+      {
+        "name": "eraseAt",
+        "label": "删除所选",
+        "params": "int index",
+        "body": "int i = index\nwhile i + 1 < count:\n    values[i] = values[i + 1]\n    i = i + 1\ncount = count - 1",
+        "ret": "void",
+        "code": [
+          "void eraseAt(int index) {\n    int i = index;\n    while (i + 1 < count) {\n        values[i] = values[i + 1];\n        i = i + 1;\n    }\n    count = count - 1;\n}",
+          "void eraseAt(int index) {\n    int i = index;\n    while (i + 1 < count) {\n        values[i] = values[i + 1];\n        i = i + 1;\n    }\n    count = count - 1;\n}",
+          "static void eraseAt(int index) {\n    int i = index;\n    while (i + 1 < count) {\n        values[i] = values[i + 1];\n        i = i + 1;\n    }\n    count = count - 1;\n}",
+          "def eraseAt(index):\n    global count\n    i = index\n    while i + 1 < count:\n        values[i] = values[i + 1]\n        i = i + 1\n    count = count - 1"
+        ]
+      },
+      {
+        "name": "insertSorted",
+        "label": "有序插入",
+        "params": "int key",
+        "ret": "void",
+        "body": "i = count\nwhile i > 0 and values[i - 1] > key:\n    values[i] = values[i - 1]\n    i -= 1\nvalues[i] = key\ncount += 1\nbeginSearch(target)",
+        "code": [
+          "void insertSorted(int key) {\n    int i;\n    i = count;\n    while (i > 0 && values[i - 1] > key) {\n        values[i] = values[i - 1];\n        i -= 1;\n    }\n    values[i] = key;\n    count += 1;\n    beginSearch(target);\n}",
+          "void insertSorted(int key) {\n    int i;\n    i = count;\n    while (i > 0 && values[i - 1] > key) {\n        values[i] = values[i - 1];\n        i -= 1;\n    }\n    values[i] = key;\n    count += 1;\n    beginSearch(target);\n}",
+          "static void insertSorted(int key) {\n    int i;\n    i = count;\n    while (i > 0 && values[i - 1] > key) {\n        values[i] = values[i - 1];\n        i -= 1;\n    }\n    values[i] = key;\n    count += 1;\n    beginSearch(target);\n}",
+          "def insertSorted(key):\n    global count\n    i = count\n    while i > 0 and values[i - 1] > key:\n        values[i] = values[i - 1]\n        i -= 1\n    values[i] = key\n    count += 1\n    beginSearch(target)"
+        ]
+      },
+      {
+        "name": "eraseSearch",
+        "label": "删除所选",
+        "params": "int index",
+        "ret": "void",
+        "body": "eraseAt(index)\nbeginSearch(target)",
+        "code": [
+          "void eraseSearch(int index) {\n    eraseAt(index);\n    beginSearch(target);\n}",
+          "void eraseSearch(int index) {\n    eraseAt(index);\n    beginSearch(target);\n}",
+          "static void eraseSearch(int index) {\n    eraseAt(index);\n    beginSearch(target);\n}",
+          "def eraseSearch(index):\n    eraseAt(index)\n    beginSearch(target)"
+        ]
+      }
+    ],
+    "init": [
+      {
+        "name": "appendValue",
+        "args": [
+          4
+        ]
+      },
+      {
+        "name": "appendValue",
+        "args": [
+          8
+        ]
+      },
+      {
+        "name": "appendValue",
+        "args": [
+          12
+        ]
+      },
+      {
+        "name": "appendValue",
+        "args": [
+          19
+        ]
+      },
+      {
+        "name": "appendValue",
+        "args": [
+          27
+        ]
+      },
+      {
+        "name": "appendValue",
+        "args": [
+          34
+        ]
+      },
+      {
+        "name": "appendValue",
+        "args": [
+          48
+        ]
+      },
+      {
+        "name": "beginSearch",
+        "args": [
+          27
+        ]
+      }
+    ],
+    "headers": [
+      "static int values[32];\nstatic int count = 0;\nstatic int low = 0;\nstatic int high = 0;\nstatic int target = 0;\nstatic int found = 0;",
+      "static int values[32];\nstatic int count = 0;\nstatic int low = 0;\nstatic int high = 0;\nstatic int target = 0;\nstatic int found = 0;",
+      "static int[] values = new int[32];\nstatic int count = 0;\nstatic int low = 0;\nstatic int high = 0;\nstatic int target = 0;\nstatic int found = 0;",
+      "values = [0] * 32\ncount = 0\nlow = 0\nhigh = 0\ntarget = 0\nfound = 0"
+    ]
+  }
+]

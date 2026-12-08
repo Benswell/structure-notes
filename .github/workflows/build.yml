@@ -1,0 +1,38 @@
+name: Windows build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - name: Build Release
+        run: msbuild StructureNotes.sln /t:Build /p:Configuration=Release /nologo
+      - name: Read embedded learning content
+        shell: powershell
+        run: |
+          $exe = (Resolve-Path 'artifacts/Release/结构手记练习版.exe').Path
+          $assembly = [Reflection.Assembly]::LoadFile($exe)
+          foreach ($name in 'catalog.json', 'lessons.json', 'exercises.json') {
+            $stream = $assembly.GetManifestResourceStream($name)
+            if ($null -eq $stream) { throw "Missing resource $name" }
+            $reader = New-Object IO.StreamReader($stream)
+            try {
+              $entries = $reader.ReadToEnd() | ConvertFrom-Json
+              if ($entries.Count -eq 0) { throw "Empty resource $name" }
+              Write-Output "$name - $($entries.Count) entries"
+            } finally { $reader.Dispose() }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: structure-notes-windows
+          path: artifacts/Release/结构手记练习版.exe
+          if-no-files-found: error
