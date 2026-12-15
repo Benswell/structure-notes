@@ -59,7 +59,7 @@ public static class CodeTint {
 
     static readonly Regex Pattern = new Regex(
         "(?m)#[^\\n]*|//[^\\n]*" +
-        "|\\b(?:void|int|class|return|if|else|while|for|def|static|global|None|NULL|nullptr|null|struct|bool|char|double|float|long|short|unsigned|const|new|public|private|protected|import|from|print|len|range|in|not|and|or|True|False|self|using|namespace|vector|string|auto|break|continue)\\b" +
+        "|\\b(?:void|int|class|typedef|false|true|return|if|else|while|for|def|static|global|None|NULL|nullptr|null|struct|bool|char|double|float|long|short|unsigned|const|new|public|private|protected|import|from|print|len|range|in|not|and|or|True|False|self|using|namespace|vector|string|auto|break|continue)\\b" +
         "|\\b[A-Za-z_]\\w*(?=\\()" +
         "|\\b\\d+\\b",
         RegexOptions.Compiled);
@@ -107,6 +107,7 @@ public sealed class Prefs {
     public string Lesson = "list";
     public bool Tutorial;
     public bool GuideSeen;
+    public bool ExamMode=true;
     public int Language;
     public int CourseLanguage=-1,CourseSpeed=1;
     public float Zoom = 1f;
@@ -119,7 +120,7 @@ public sealed class Prefs {
 
     static string Folder {
         get { return Path.Combine(Environment.GetEnvironmentVariable("APPDATA") ??
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "结构手记"); }
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "结构手记 · 焕新版"); }
     }
 
     static string FileName {

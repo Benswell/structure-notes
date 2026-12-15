@@ -24,7 +24,7 @@ $resources = foreach ($resource in $project.Project.ItemGroup.EmbeddedResource) 
 Push-Location -LiteralPath $source
 try {
     $sources = Get-ChildItem -File -Filter '*.cs' | Sort-Object Name | ForEach-Object Name
-    & $compiler @options @references @resources /target:winexe /main:Studio /optimize+ "/out:$application" @sources
+    & $compiler @options @references @resources /target:winexe /win32icon:StructureNotes.ico /main:Studio /optimize+ "/out:$application" @sources
     if ($LASTEXITCODE -ne 0) { throw "主程序编译失败（$LASTEXITCODE）。" }
 } finally {
     Pop-Location

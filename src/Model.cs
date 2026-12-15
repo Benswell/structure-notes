@@ -19,6 +19,8 @@ void RemoveVertex(int id){
 public int[] values = new int[33], left = new int[33], right = new int[33], used = new int[7], edges = new int[256], order = new int[16];
 public int count, front, root, visitedCount, roundIndex, cursor, low, high, target, found;
 public int? Result;
+public int Probes;
+public bool Duplicate;
 public static string Name(int n) {return n < 26 ? ((char)('A'+n)).ToString() : "N"+n;}
 string Display(int value) { return value.ToString(); }
 string Display(Node n) { return n == null ? "NIL" : n.Name ?? Name(Nodes.Count); }
@@ -86,6 +88,7 @@ public void swapAt(int i, int j) {
     Trace.Add("values[" + (j) + "]" + " = " + Display(values[j]));
 }
 public void insertAt(int index, int value) {
+    Trace.Add("// 在第 "+(index+1)+" 位插入，"+(index==count?"表尾插入无需移动":(count-index)+" 个元素从后向前右移"));
     int i = count;
     Trace.Add("i" + " = " + Display(i));
     while (i > index) {
@@ -100,6 +103,7 @@ public void insertAt(int index, int value) {
     Trace.Add("count" + " = " + Display(count));
 }
 public void eraseAt(int index) {
+    Trace.Add("// 删除第 "+(index+1)+" 位，"+(index==count-1?"表尾删除无需移动":(count-index-1)+" 个元素从前向后左移"));
     int i = index;
     Trace.Add("i" + " = " + Display(i));
     while (i + 1 < count) {
@@ -150,11 +154,13 @@ public int frontValue() {
     return values[front];
 }
 public int findKey(int key) {
+    Probes=0;Duplicate=false;
     int slot = ((key % 7) + 7) % 7;
     Trace.Add("slot" + " = " + Display(slot));
     int steps = 0;
     Trace.Add("steps" + " = " + Display(steps));
     while (steps < 7) {
+        Probes=steps+1;
         if (used[slot] == 0) {
             Trace.Add("return " + Display(-1));
             return -1;
@@ -172,11 +178,13 @@ public int findKey(int key) {
     return -1;
 }
 public int putKey(int key) {
+    Probes=0;Duplicate=false;
     int slot = ((key % 7) + 7) % 7;
     Trace.Add("slot" + " = " + Display(slot));
     int steps = 0;
     Trace.Add("steps" + " = " + Display(steps));
     while (steps < 7) {
+        Probes=steps+1;
         if (used[slot] == 0) {
             used[slot] = 1;
             Trace.Add("used[" + (slot) + "]" + " = " + Display(used[slot]));
@@ -188,6 +196,8 @@ public int putKey(int key) {
             return slot;
         }
         if (values[slot] == key) {
+            Duplicate=true;
+            Trace.Add("// 键已存在，直接返回原槽位");
             Trace.Add("return " + Display(slot));
             return slot;
         }
@@ -378,6 +388,7 @@ public void breadthFirst(int start) {
     }
 }
 public void bubbleStep() {
+    Trace.Add("// 比较 "+values[cursor]+" 和 "+values[cursor+1]+(values[cursor]>values[cursor+1]?"，交换":"，保持原顺序"));
     if (values[cursor] > values[cursor + 1]) {
         int saved = values[cursor];
         Trace.Add("saved" + " = " + Display(saved));
@@ -408,6 +419,7 @@ public void beginSearch(int key) {
 public void binaryStep() {
     int mid = (low + high) / 2;
     Trace.Add("mid" + " = " + Display(mid));
+    Trace.Add("// values["+mid+"] = "+values[mid]+"，"+(values[mid]==target?"命中目标":values[mid]<target?"小于目标，保留右半区间":"大于目标，保留左半区间"));
     if (values[mid] == target) {
         found = mid;
         Trace.Add("found" + " = " + Display(found));
@@ -424,7 +436,7 @@ public void binaryStep() {
     }
 }
 public void Run(string name, params int[] args) {
-Trace.Clear(); Result=null;
+Trace.Clear(); Result=null; Probes=0; Duplicate=false;
 switch(name) {
 case "removeNode": RemoveNode(args[0]);break;
 case "removeVertex": RemoveVertex(args[0]);break;

@@ -47,7 +47,7 @@ public sealed class CodeContext:Control{
             var r=new Rectangle(0,5+(i-start)*rowHeight,Width,rowHeight);bool on=i==CurrentLine;
             if(on){using(var br=new SolidBrush(Look.Pale))e.Graphics.FillRectangle(br,r);using(var br=new SolidBrush(Look.Accent))e.Graphics.FillRectangle(br,0,r.Y,3,r.Height);}
             TextRenderer.DrawText(e.Graphics,(i+1).ToString(),small,new Rectangle(5,r.Y,24,r.Height),on?Look.Accent:Look.Muted,TextFormatFlags.Right|TextFormatFlags.VerticalCenter|TextFormatFlags.NoPadding);
-            string line=lines[i].Replace("    ","  ");TextRenderer.DrawText(e.Graphics,line,mono,new Rectangle(37,r.Y,Width-39,r.Height),on?Color.FromArgb(179,211,255):Look.Ink,TextFormatFlags.NoPrefix|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis|TextFormatFlags.NoPadding);
+            string line=lines[i].Replace("    ","  ");TextRenderer.DrawText(e.Graphics,line,mono,new Rectangle(37,r.Y,Width-39,r.Height),on?Look.Accent:Look.Ink,TextFormatFlags.NoPrefix|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis|TextFormatFlags.NoPadding);
         }
     }
 }
@@ -57,8 +57,8 @@ public sealed class ReplayPlayer:UserControl{
     public readonly PlaybackStage Stage=new PlaybackStage();
     readonly Timer clock=new Timer{Interval=16};readonly Stopwatch watch=new Stopwatch();
     readonly StepRail rail=new StepRail();readonly CodeContext contextCode=new CodeContext();readonly RichTextBox fullCode=new RichTextBox();
-    readonly Button play=new Button(),left=new Button(),right=new Button(),rate=new Button(),viewCode=new Button(),leave=new Button(),io=new Button(),copy=new Button();
-    readonly Button languageButton=new Button();
+    readonly Button play=new StudioButton(),left=new StudioButton(),right=new StudioButton(),rate=new StudioButton(),viewCode=new StudioButton(),leave=new StudioButton(),io=new StudioButton(),copy=new StudioButton();
+    readonly Button languageButton=new StudioButton();
     readonly ContextMenuStrip languageMenu=new ContextMenuStrip();
     readonly ToolTip hints=new ToolTip();
     string language="Python";
@@ -119,7 +119,7 @@ public sealed class ReplayPlayer:UserControl{
     static TableLayoutPanel Table(int rows,int cols){return new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=cols,RowCount=rows,Margin=Padding.Empty,Padding=Padding.Empty};}
     static void Heights(TableLayoutPanel t,params int[] rr){foreach(int h in rr)t.RowStyles.Add(new RowStyle(h<0?SizeType.Percent:SizeType.Absolute,h<0?100:h));}
     static Label Label(string text,int size,bool bold){return new Label{Text=text,AutoEllipsis=true,Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft,Font=new Font("Microsoft YaHei UI",size,bold?FontStyle.Bold:FontStyle.Regular)};}
-    static void Style(Button b,string text,bool active){b.Text=text;b.AutoSize=true;b.MinimumSize=new Size(45,30);Look.Button(b,active);b.Padding=new Padding(6,0,6,0);if(active){b.BackColor=Color.FromArgb(47,92,160);b.ForeColor=Color.White;}}
+    static void Style(Button b,string text,bool active){b.Text=text;b.AutoSize=true;b.MinimumSize=new Size(45,30);Look.Button(b,active);b.Padding=new Padding(6,0,6,0);if(active)Look.Primary(b);}
     void EditorMode(){viewCode.Text=all&&!showIO?"跟随执行":"完整代码";io.Text=showIO?"代码":"输入";
         if(showIO)samplePane.BringToFront();else if(all){fullPane.BringToFront();MarkFull();}else contextCode.BringToFront();}
     string ProgramText(){

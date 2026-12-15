@@ -104,6 +104,7 @@ internal static class LabCheck {
     }
     static void Linked(Studio studio, LabCanvas canvas) {
         SelectLesson(studio, "list");
+        Field<Button[]>(studio,"languageButtons")[0].PerformClick();
         var a = canvas.Position(0, true);
         var c = canvas.Position(2, false);
         Mouse(canvas, "Down", a);
@@ -137,6 +138,59 @@ internal static class LabCheck {
         Button(studio, "actions", "插入后继");
         Need(studio.State.m.Nodes[0].next == studio.State.m.Nodes.Last(), "insert successor");
         VisibleTransition(canvas, "insert successor");
+        int count=studio.State.m.Nodes.Count,position=studio.State.pos;
+        Button(studio,"tools","撤销");
+        Need(studio.State.m.Nodes.Count==count-1 && studio.State.pos==position-2,"undo entire insertion");
+        Button(studio,"tools","重做");
+        Need(studio.State.m.Nodes.Count==count && studio.State.m.Nodes[0].next==studio.State.m.Nodes.Last(),"redo entire insertion");
+    }
+    static void ExamSequence(Studio studio,LabCanvas canvas){
+        SelectLesson(studio,"array");
+        Field<Button>(studio,"examButton").PerformClick();
+        var ops=Field<ComboBox>(studio,"ops");
+        var host=Field<ToolStripControlHost>(studio,"valueHost");
+        var call=Field<RichTextBox>(studio,"examNote");
+        var source=Field<RichTextBox>(studio,"examSource");
+        var stage=Field<Label>(studio,"examStage");
+        var actions=Field<ToolStrip>(studio,"actions");
+        Need(!actions.Items.OfType<ToolStripButton>().Any(b=>(b.Text=="在此插入"||b.Text=="删除所选")&&b.Enabled),"unselected array actions");
+        Click(canvas,canvas.Position(1,false));
+        host.Control.Controls.OfType<TextBox>().Single().Text="20";
+        Need(stage.Text=="操作预览" && call.Text.Contains("ListInsert(L, 2, 20);") && call.Text.Contains("48、34、27"),"preview text");
+        Need(studio.State.pos==0&&studio.State.m.count==4&&ops.Text=="在此插入","preview committed");
+        Field<Button>(studio,"typesTab").PerformClick();
+        Need(source.Text.Contains("typedef struct"),"type declaration");
+        Field<Button>(studio,"algorithmTab").PerformClick();
+        Need(source.Text.Contains("L.data[i - 1]"),"function body");
+        Button(studio,"actions","在此插入");
+        Need(stage.Text=="本步结果"&&studio.State.m.values.Take(5).SequenceEqual(new[]{12,20,27,34,48}),"commit");
+        var demo=CourseExample.ReviewArray(studio.State);
+        Need(demo.Steps.Count==7 && demo.Steps[3].Shift.Slots.SequenceEqual(new[]{12,27,34,34,48}),"copy order");
+        using(var player=new CoursePlayer(studio.State,demo,0)){
+            player.Opacity=0;player.ShowInTaskbar=false;player.Show();Pump(80);
+            typeof(CoursePlayer).GetMethod("Pause",Instance).Invoke(player,null);
+            foreach(int i in new[]{3,0,6,4,1,5,2}){
+                typeof(CoursePlayer).GetMethod("ShowStep",Instance).Invoke(player,new object[]{i});
+                var f=demo.Steps[i];
+                Need(Field<Session>(player,"preview").m.values.Take(5).SequenceEqual(f.Shift.Slots),"seek to step "+i);
+                Need(Field<CodeContext>(player,"code").CurrentLine==f.Row,"line "+i);
+            }
+            player.Close();
+        }
+        Need(studio.State.pos==1&&studio.State.m.values[1]==20,"review mutated history");
+        studio.Size=new Size(880,600);Pump(70);
+        Field<Button>(studio,"expandCode").PerformClick();Pump(70);
+        Need(source.Width>=540,"compact expanded listing");
+        Field<Button>(studio,"expandCode").PerformClick();Pump(70);
+        Need(call.Visible&&canvas.Height>=80,"restore preview");
+        Click(canvas,canvas.Position(1,false));Button(studio,"actions","删除所选");
+        Need(call.Text.Contains("ListDelete(L, 2, e)")&&studio.State.m.count==4,"erase selection");
+        demo=CourseExample.ReviewArray(studio.State);
+        Need(demo.Steps.Last().Shift.Length==4&&demo.Steps.Last().Shift.Slots.Take(4).SequenceEqual(new[]{12,27,34,48}),"left shift");
+        Button(studio,"tools","撤销");Need(studio.State.m.count==5&&call.Text.Contains("ListInsert"),"undo deletion");
+        Button(studio,"tools","重做");Need(studio.State.m.count==4&&call.Text.Contains("ListDelete"),"redo deletion");
+        ops.SelectedIndex=studio.State.lesson.ops.ToList().FindIndex(op=>op.name=="swapAt");
+        Need(stage.Text=="函数示例" && studio.State.pos==2,"browse example");
     }
     static void ArraySwap(Studio studio, LabCanvas canvas) {
         SelectLesson(studio, "array");
@@ -285,7 +339,7 @@ internal static class LabCheck {
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
         new Prefs{Lesson="list",Tutorial=false,GuideSeen=true}.Save();
         int failures=0;
-        foreach (var test in new Action<Studio,LabCanvas>[]{CourseAndEdits,TreeEditing, Linked, ArraySwap, Graph, Fullscreen}) {
+        foreach (var test in new Action<Studio,LabCanvas>[]{CourseAndEdits,TreeEditing, Linked, ExamSequence, ArraySwap, Graph, Fullscreen}) {
             try {
                 using (var studio = new Studio()) {
                     studio.ShowInTaskbar = false; studio.Opacity = 0; studio.Show(); Pump(100);

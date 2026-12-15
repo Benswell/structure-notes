@@ -42,7 +42,7 @@ public partial class Studio {
         int h = Math.Min(420, Math.Max(260, ClientSize.Height - 200));
         searchHost.Bounds = new Rectangle(
             Math.Max(24, (ClientSize.Width - w) / 2),
-            Math.Max(24, (ClientSize.Height - h) / 3),
+            62,
             w, h);
     }
 
@@ -71,7 +71,7 @@ public partial class Studio {
 
         searchHint = new Label {
             Dock = DockStyle.Bottom,
-            Height = 26,
+            Height = 32,
             TextAlign = ContentAlignment.MiddleLeft,
             ForeColor = Look.Faint,
             Font = Look.Ui(9, FontStyle.Regular),
@@ -86,8 +86,9 @@ public partial class Studio {
             Font = Look.Ui(10, FontStyle.Regular),
             IntegralHeight = false,
             DrawMode = DrawMode.OwnerDrawFixed,
-            ItemHeight = 30
+            ItemHeight = 39
         };
+        searchHits.Cursor=Cursors.Hand;
         searchHits.DrawItem += delegate(object o, DrawItemEventArgs e) {
             if (e.Index < 0) return;
             bool on = (e.State & DrawItemState.Selected) != 0;
@@ -98,14 +99,31 @@ public partial class Studio {
                 on ? Look.Ink : Look.Body,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
         };
-        searchHits.DoubleClick += delegate { JumpToHit(); };
+        searchHits.MouseClick += delegate(object o, MouseEventArgs e) {
+            if(searchHits.IndexFromPoint(e.Location)>=0)JumpToHit();
+        };
 
         searchHost.Controls.Add(new ScrollPane(searchHits));
         searchHost.Controls.Add(searchHint);
-        searchHost.Controls.Add(searchQuery);
+        var inputBar=new Panel{Dock=DockStyle.Top,Height=44,BackColor=Look.ControlFill,Padding=new Padding(39,10,62,7)};
+        inputBar.Paint+=delegate(object sender,PaintEventArgs e){
+            Symbols.Draw(e.Graphics,Glyph.Search,20,21,Look.Muted);
+        };
+        var dismiss=new StudioButton{Text="Esc",Width=51,Height=30,Anchor=AnchorStyles.Top|AnchorStyles.Right};
+        Look.Button(dismiss,false);dismiss.Location=new Point(inputBar.Width-56,5);
+        dismiss.ForeColor=Look.Muted;dismiss.Click+=delegate{CloseSearch();};
+        inputBar.Controls.Add(dismiss);inputBar.Controls.Add(searchQuery);
+        searchHost.Controls.Add(inputBar);
         Controls.Add(searchHost);
 
         Resize += delegate { if (searchOpen) PlaceSearch(); };
+        searchHost.Leave+=delegate{
+            if(IsHandleCreated&&!IsDisposed)BeginInvoke((MethodInvoker)delegate{
+                if(!IsDisposed&&searchOpen&&!searchHost.ContainsFocus){
+                    searchOpen=false;searchHost.Visible=false;
+                }
+            });
+        };
     }
 
     void SearchKeyDown(object sender, KeyEventArgs e) {
@@ -125,19 +143,31 @@ public partial class Studio {
         searchResults.Clear();
         searchHits.BeginUpdate();
         searchHits.Items.Clear();
-        foreach (var item in book) {
+        foreach(var item in book.OrderBy(row=>SearchRank(row,q))) {
             if (q.Length > 0 && !Matches(item, q)) continue;
             searchResults.Add(item);
-            searchHits.Items.Add("P" + item.Page + "    " + item.Title);
+            searchHits.Items.Add("P" + item.Page + "      " + Handbook.Chapters[item.Chapter]+"   /   "+ item.Title);
         }
         searchHits.EndUpdate();
-        if (searchHits.Items.Count > 0) searchHits.SelectedIndex = 0;
+        if(searchHits.Items.Count>0){
+            int exact=searchResults.FindIndex(r=>string.Equals(q,"P"+r.Page,StringComparison.OrdinalIgnoreCase)||r.Page.ToString()==q||
+                string.Equals(q,r.Title,StringComparison.OrdinalIgnoreCase));
+            searchHits.SelectedIndex=Math.Max(0,exact);
+        }
         searchHint.Text = q.Length == 0
             ? "共 " + book.Count + " 节 · 输入关键词筛选，Enter 打开"
-            : "命中 " + searchHits.Items.Count + " 节";
+            : "找到 " + searchHits.Items.Count + " 节 · Enter 打开，Esc 关闭";
     }
 
+    static int SearchRank(Reading item,string q){
+        if(q.Length==0||("P"+item.Page).Equals(q,StringComparison.OrdinalIgnoreCase)||item.Page.ToString()==q)return 0;
+        if(item.Title.IndexOf(q,StringComparison.OrdinalIgnoreCase)>=0)return 1;
+        if(ExampleCatalog.All.Any(x=>x.Page==item.Page&&x.Title.IndexOf(q,StringComparison.OrdinalIgnoreCase)>=0))return 2;
+        return 3;
+    }
     static bool Matches(Reading item, string q) {
+        if (("P"+item.Page).Equals(q,StringComparison.OrdinalIgnoreCase)||item.Page.ToString()==q)return true;
+        if (ExampleCatalog.All.Any(ex=>ex.Page==item.Page&&ex.Title.IndexOf(q,StringComparison.OrdinalIgnoreCase)>=0))return true;
         if ((item.Title ?? "").IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0) return true;
         if ((item.Part ?? "").IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0) return true;
         if ((item.Lead ?? "").IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0) return true;
@@ -155,6 +185,25 @@ public partial class Studio {
         if (State == null) return;
         tutorial = true;
         NavigateToReading(target);
-        chapters.Focus();
+        if(!OnStartGuide)chapters.Focus();
+    }
+    void ShowShortcuts(){
+        using(var help=new DeskWindow{Text="键盘快捷键",Font=ui,BackColor=Look.Page,ForeColor=Look.Body,
+                                     Size=new Size(456,476),MinimumSize=new Size(406,430),StartPosition=FormStartPosition.CenterParent}){
+            var layout=Grid(9,2);
+            layout.Padding=new Padding(25,17,25,12);
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,62));layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,38));
+            string[] meanings={"搜索讲义","撤销或重做画布操作","删除选中的节点或连线","切换全屏画布","平移画布","播放或暂停","上一步或下一步","取消拖动或退出播放"};
+            string[] gestures={"Ctrl + F","Ctrl + Z / Y","Backspace","F11","拖动空白处","空格键","←   /   →","Esc"};
+            for(int i=0;i<meanings.Length;i++){
+                layout.RowStyles.Add(new RowStyle(SizeType.Percent,14));
+                layout.Controls.Add(LabelText(meanings[i],10,false,Look.Body),0,i);
+                layout.Controls.Add(LabelText(gestures[i],10,true,Look.Accent),1,i);
+            }
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute,42));
+            var done=new StudioButton{Text="关闭",DialogResult=DialogResult.OK,Dock=DockStyle.Fill};
+            Look.Button(done,false);layout.Controls.Add(done,1,8);help.Controls.Add(layout);help.CancelButton=done;help.AcceptButton=done;
+            help.ShowDialog(this);
+        }
     }
 }

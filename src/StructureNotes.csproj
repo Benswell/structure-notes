@@ -8,6 +8,7 @@
     <AssemblyName>结构手记练习版</AssemblyName>
     <RootNamespace>StructureNotes</RootNamespace>
     <StartupObject>Studio</StartupObject>
+    <ApplicationIcon>StructureNotes.ico</ApplicationIcon>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
@@ -30,6 +31,7 @@
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Web.Extensions" />
     <Compile Include="*.cs" />
+    <None Include="StructureNotes.ico" />
     <EmbeddedResource Include="lessons.json"><LogicalName>lessons.json</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="catalog.json"><LogicalName>catalog.json</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="exercises.json"><LogicalName>exercises.json</LogicalName></EmbeddedResource>

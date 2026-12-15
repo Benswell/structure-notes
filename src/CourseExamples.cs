@@ -6,9 +6,16 @@ using System.Linq;
 // player retain the exact step on a language change.
 public sealed class CourseStep {
     public int Row, Node;
+    public ShiftFrame Shift;
     public string Note;
     public Command[] Edits;
     public string[] VertexLabels;
+    // Inclusive bounds; a pair highlights only its two endpoints.
+    public int FocusStart=-1, FocusEnd=-1;
+    public bool Pair;
+    public bool Focused(int i){
+        return i>=0 && (Pair ? i==FocusStart || i==FocusEnd : i>=FocusStart && i<=FocusEnd);
+    }
 }
 public sealed partial class CourseExample {
     public string Title;
@@ -20,6 +27,10 @@ public sealed partial class CourseExample {
     }
     void At(int row,int node,string note,params Command[] edits){
         Steps.Add(new CourseStep{Row=row,Node=node,Note=note,Edits=edits});
+    }
+    void Focus(int lo,int hi,bool pair=false){
+        CourseStep step=Steps[Steps.Count-1];
+        step.FocusStart=lo;step.FocusEnd=hi;step.Pair=pair;
     }
     static string ValueAt(Model m,int i){return "["+i+"] 的值 "+m.values[i];}
     public static CourseExample Build(Session s,int value,int variant){
@@ -165,10 +176,11 @@ public sealed partial class CourseExample {
         Row("        swapAt(i, i+1);","        values[i], values[i+1] = values[i+1], values[i]");
         Row("    }","");Row("}","");
         var a=(int[])m.values.Clone();At(0,-1,"逐对比较，让较大的值向右移动。");
-        for(int i=0;i+1<m.count;i++){At(1,i,"比较 "+a[i]+" 和 "+a[i+1]+"。");
+        for(int i=0;i+1<m.count;i++){At(1,i,"比较 "+a[i]+" 和 "+a[i+1]+"。");Focus(i,i+1);
             if(a[i]>a[i+1]){int v=a[i];a[i]=a[i+1];a[i+1]=v;
-                At(2,i+1,"交换相邻元素，"+v+" 向右移动一格。",new Command("swapAt",i,i+1));}}
+                At(2,i+1,"交换相邻元素，"+v+" 向右移动一格。",new Command("swapAt",i,i+1));Focus(i,i+1);}}
         At(0,m.count-1,m.count==0?"顺序表为空。":"这一趟结束，最大值已经到达末尾。");
+        Focus(m.count-1,m.count-1);
     }
     void Binary(Model m,int key){
         Title="折半查找";Page=74;
@@ -177,11 +189,13 @@ public sealed partial class CourseExample {
         Row("    if (values[mid] == key) return mid;","    if values[mid] == key: return mid");
         Row("    if (values[mid] < key) low = mid + 1;","    if values[mid] < key: low = mid + 1");
         Row("    else high = mid - 1;","    else: high = mid - 1");Row("}","");Row("return -1;","return -1");
-        int lo=0,hi=m.count-1;At(0,-1,"在升序表中查找 "+key+"。");
-        while(lo<=hi){int mid=(lo+hi)/2;At(2,mid,"区间 ["+lo+", "+hi+"] 的中点是 "+mid+"。");
-            if(m.values[mid]==key){At(3,mid,"相等，返回下标 "+mid+"。");return;}
+        int lo=0,hi=m.count-1;At(0,-1,"在升序表中查找 "+key+"。");Focus(lo,hi);
+        while(lo<=hi){int mid=(lo+hi)/2;At(2,mid,"区间 ["+lo+", "+hi+"] 的中点是 "+mid+"，值为 "+m.values[mid]+"。");Focus(lo,hi);
+            if(m.values[mid]==key){At(3,mid,"相等，返回下标 "+mid+"。");Focus(mid,mid);return;}
             if(m.values[mid]<key){lo=mid+1;At(4,mid,"中点的值较小，下一轮 low = "+lo+"。");}
-            else{hi=mid-1;At(5,mid,"中点的值较大，下一轮 high = "+hi+"。");}}
+            else{hi=mid-1;At(5,mid,"中点的值较大，下一轮 high = "+hi+"。");}
+            Focus(lo,hi);
+        }
         At(7,-1,"区间为空，目标不存在。");
     }
 }

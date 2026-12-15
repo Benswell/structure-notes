@@ -11,27 +11,27 @@ public static class Look {
     public const string MonoFamily = "Consolas";
 
     // 层次：Page < Side < Card < ControlFill < Raised
-    public static readonly Color Page = Color.FromArgb(13, 14, 16);
-    public static readonly Color Card = Color.FromArgb(23, 24, 27);
-    public static readonly Color Side = Color.FromArgb(11, 12, 14);
-    public static readonly Color Raised = Color.FromArgb(40, 42, 48);
-    public static readonly Color ControlFill = Color.FromArgb(31, 33, 38);
-    public static readonly Color Rule = Color.FromArgb(49, 51, 59);
-    public static readonly Color RuleStrong = Color.FromArgb(66, 70, 82);
+    public static readonly Color Page = Color.FromArgb(16, 21, 30);
+    public static readonly Color Card = Color.FromArgb(24, 33, 46);
+    public static readonly Color Side = Color.FromArgb(18, 25, 35);
+    public static readonly Color Raised = Color.FromArgb(41, 56, 74);
+    public static readonly Color ControlFill = Color.FromArgb(32, 45, 61);
+    public static readonly Color Rule = Color.FromArgb(42, 55, 72);
+    public static readonly Color RuleStrong = Color.FromArgb(60, 80, 101);
 
     // 文字：Ink 用于标题与数值，Body 用于正文，Muted 用于说明，Faint 用于占位
-    public static readonly Color Ink = Color.FromArgb(237, 238, 241);
-    public static readonly Color Body = Color.FromArgb(198, 201, 211);
-    public static readonly Color Muted = Color.FromArgb(166, 170, 182);
-    public static readonly Color Faint = Color.FromArgb(116, 120, 134);
-    public static readonly Color Disabled = Color.FromArgb(92, 96, 108);
+    public static readonly Color Ink = Color.FromArgb(242, 246, 250);
+    public static readonly Color Body = Color.FromArgb(211, 221, 233);
+    public static readonly Color Muted = Color.FromArgb(157, 176, 197);
+    public static readonly Color Faint = Color.FromArgb(128, 149, 173);
+    public static readonly Color Disabled = Color.FromArgb(99, 117, 139);
 
     // 语义色
-    public static readonly Color Accent = Color.FromArgb(92, 152, 255);
-    public static readonly Color Pale = Color.FromArgb(30, 47, 73);
-    public static readonly Color Success = Color.FromArgb(110, 203, 153);
-    public static readonly Color Warn = Color.FromArgb(233, 190, 120);
-    public static readonly Color Danger = Color.FromArgb(226, 131, 124);
+    public static readonly Color Accent = Color.FromArgb(96, 228, 194);
+    public static readonly Color Pale = Color.FromArgb(26, 61, 61);
+    public static readonly Color Success = Color.FromArgb(102, 228, 176);
+    public static readonly Color Warn = Color.FromArgb(255, 188, 118);
+    public static readonly Color Danger = Color.FromArgb(255, 150, 142);
 
     public static Font Ui(float size, FontStyle style) {
         return new Font(UiFamily, size, style, GraphicsUnit.Point);
@@ -51,7 +51,7 @@ public static class Look {
             (int)(a.B + (b.B - a.B) * t));
     }
 
-    sealed class ButtonState { public bool Wired, Active; }
+    sealed class ButtonState { public bool Wired, Active, Primary; }
 
     static readonly ConditionalWeakTable<Button, ButtonState> states =
         new ConditionalWeakTable<Button, ButtonState>();
@@ -69,25 +69,27 @@ public static class Look {
             b.EnabledChanged += delegate { Repaint(b); };
         }
         b.Padding = new Padding(8, 0, 8, 0);
-        b.Height = 32;
+        if (b.Dock != DockStyle.Fill) b.Height = 34;
         b.Cursor = Cursors.Hand;
+        Repaint(b);
+    }
+
+    public static void Primary(Button b) {
+        Button(b, true);
+        states.GetOrCreateValue(b).Primary = true;
         Repaint(b);
     }
 
     static void Repaint(Button b) {
         ButtonState s;
         if (!states.TryGetValue(b, out s)) return;
-        if (!b.Enabled) {
-            b.BackColor = s.Active ? Color.FromArgb(28, 30, 35) : Card;
-            b.ForeColor = Disabled;
-            b.FlatAppearance.MouseOverBackColor = b.BackColor;
-            b.FlatAppearance.MouseDownBackColor = b.BackColor;
-            return;
-        }
-        b.BackColor = s.Active ? Raised : Card;
-        b.ForeColor = s.Active ? Ink : Muted;
-        b.FlatAppearance.MouseOverBackColor = s.Active ? Color.FromArgb(50, 53, 61) : Raised;
-        b.FlatAppearance.MouseDownBackColor = s.Active ? Color.FromArgb(58, 62, 72) : Color.FromArgb(36, 38, 44);
+        var custom = b as StudioButton;
+        bool nav = custom != null && custom.Navigation;
+        b.BackColor = !b.Enabled ? ControlFill : s.Primary ? Accent : s.Active ? Pale : nav ? Side : ControlFill;
+        b.ForeColor = !b.Enabled ? Disabled : s.Primary ? Page : s.Active ? Accent : nav ? Body : Ink;
+        b.FlatAppearance.MouseOverBackColor = s.Primary ? Mix(Accent, Color.White, .16f) : s.Active ? Mix(Pale, Accent, .08f) : Raised;
+        b.FlatAppearance.MouseDownBackColor = s.Primary ? Mix(Accent, Card, .12f) : Pale;
+        b.Invalidate();
     }
 
     // 圆角矩形。半径会自动收敛到矩形的一半以内，
@@ -103,52 +105,5 @@ public static class Look {
         p.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
         p.CloseFigure();
         return p;
-    }
-}
-
-public class BookHeader : Control {
-    public int Step;
-    public string Section = "", Heading = "", Intro = "", Kind = "";
-
-    readonly Font title = Look.Ui(22, FontStyle.Bold);
-    readonly Font label = Look.Ui(9, FontStyle.Regular);
-    readonly Font code = Look.Mono(10, FontStyle.Bold);
-
-    public BookHeader() {
-        DoubleBuffered = true;
-        Dock = DockStyle.Fill;
-        Margin = new Padding(0, 0, 0, 10);
-    }
-
-    protected override void Dispose(bool disposing) {
-        if (disposing) { title.Dispose(); label.Dispose(); code.Dispose(); }
-        base.Dispose(disposing);
-    }
-
-    protected override void OnPaint(PaintEventArgs e) {
-        var g = e.Graphics;
-        g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.Clear(Look.Page);
-
-        if (Step > 0 && Width > 440) DrawSteps(g);
-
-        TextRenderer.DrawText(g, Section, label, new Rectangle(1, 1, Width - 10, 20), Look.Muted, TextFormatFlags.Left);
-        TextRenderer.DrawText(g, Heading, title, new Rectangle(0, 24, Width - 16, 43), Look.Ink, TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
-        TextRenderer.DrawText(g, Intro, label, new Rectangle(2, 69, Width - 12, 22), Look.Muted, TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
-    }
-
-    // 三步指针练习。旧版直接用了 Color.LightGreen，和整套配色不搭。
-    void DrawSteps(Graphics g) {
-        int start = Width - 124, y = 35;
-        bool done = Step > 3;
-        TextRenderer.DrawText(g, done ? "练习完成" : "指针练习   " + Step + " / 3", label,
-            new Rectangle(start, 7, 120, 24), done ? Look.Success : Look.Muted, TextFormatFlags.Right);
-        for (int i = 0; i < 3; i++) {
-            Color c = i < Step - 1 ? Look.Success : i == Step - 1 ? Look.Accent : Look.Rule;
-            using (var pen = new Pen(c, 4)) {
-                pen.StartCap = pen.EndCap = LineCap.Round;
-                g.DrawLine(pen, start + i * 42, y, start + i * 42 + 32, y);
-            }
-        }
     }
 }

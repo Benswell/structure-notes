@@ -8,6 +8,8 @@ using System.Web.Script.Serialization;
 public class Command {
     public string name {get;set;}
     public int[] args {get;set;}
+    // Only operations committed by the same gesture share an undo boundary.
+    internal bool FollowsPrevious;
     public Command(){}
     public Command(string n, params int[] a){ name=n; args=a; }
 }
@@ -46,10 +48,34 @@ public class Session {
     }
     public void Act(string name, params int[] args){
         m.Run(name,args);
+        Record(new Command(name,args));
+    }
+    void Record(Command command){
         if(pos<actions.Count)actions.RemoveRange(pos,actions.Count-pos);
-        actions.Add(new Command(name,args));pos++;
+        actions.Add(command);pos++;
+    }
+    public void ActPair(Command a,Command b){
+        // Validate on the live model before dropping a possible redo branch.
+        try{m.Run(a.name,a.args);m.Run(b.name,b.args);}
+        catch{Replay();throw;}
+        Record(new Command(a.name,a.args));
+        Record(new Command(b.name,b.args){FollowsPrevious=true});
+    }
+    public int NextHistoryPosition(int d){
+        int next=pos+Math.Sign(d);
+        if(next<0||next>actions.Count||d==0)return pos;
+        if(next<actions.Count&&actions[next].FollowsPrevious)next+=Math.Sign(d);
+        return next;
     }
     public Command Last {get{return pos==0?lesson.init.Last():actions[pos-1];}}
+    public string LastCall(int language){
+        int made=m.Nodes.Count-(Last.name=="makeNode"?1:0);
+        if(pos>=2&&Last.FollowsPrevious){
+            if(actions[pos-2].name=="makeNode")made--;
+            return Call(actions[pos-2],language,ref made)+"\n"+Call(Last,language,ref made);
+        }
+        return Call(Last,language,ref made);
+    }
     public static string Nil(int l){return new[]{"NULL","nullptr","null","None"}[l];}
     public string Call(Command c,int l,ref int created){
         var op=lesson.Find(c.name);
@@ -88,10 +114,44 @@ public class Session {
     }
     public string Summary(){
         if(lesson.id=="list"){bool cycle;var path=Reachable(out cycle);return "head → "+string.Join(" → ",path.Select(n=>n.Name))+(path.Count>0?" → ":"")+(cycle?path.Last().next.Name+"（成环）":"空");}
-        if(lesson.id=="graph")return m.visitedCount>0?"访问顺序　"+string.Join(" → ",m.order.Take(m.visitedCount).Select(Model.Name)):"顶点数 "+(m.vertices-m.Removed.Count)+"　·　从一个顶点拖到另一个顶点可以连线";
-        if(lesson.id=="search")return m.found>=0?"已找到，下标 "+m.found:m.low>m.high?"区间已空，查找失败":"目标 "+m.target+"　候选区间 ["+m.low+", "+m.high+"]";
+        if(lesson.id=="array" && pos>0){
+            int index=Last.args[0];
+            if(Last.name=="insertAt")return "第 "+(index+1)+" 位插入 "+Last.args[1]+"　·　右移 "+(m.count-index-1)+" 项　·　表长 "+m.count;
+            if(Last.name=="eraseAt")return "删除原第 "+(index+1)+" 项　·　左移 "+(m.count-index)+" 项　·　表长 "+m.count;
+            if(Last.name=="swapAt")return "交换下标 ["+index+"] 与 ["+Last.args[1]+"]　·　表长 "+m.count;
+        }
+        if(lesson.id=="graph")return m.visitedCount>0?"访问顺序　"+string.Join(" → ",m.order.Take(m.visitedCount).Select(Model.Name)):"顶点数 "+(m.vertices-m.Removed.Count)+"　·　边数 "+m.edges.Sum()/2;
+        if(lesson.id=="search")return m.found>=0?"找到 "+m.target+"，位序 "+(m.found+1)+"，下标 ["+m.found+"]":m.low>m.high?"区间已空，未找到 "+m.target:"目标 "+m.target+"　候选闭区间 ["+m.low+", "+m.high+"]";
         if(lesson.id=="sort")return m.roundIndex>=m.count-1?"排序完成":"第 "+(m.roundIndex+1)+" 趟　下一对下标 "+m.cursor+" 和 "+(m.cursor+1);
-        if(lesson.id=="queue")return "队首下标 "+m.front+"　元素数 "+m.count+" / 8";
+        if(lesson.id=="queue"){
+            string result=m.Result.HasValue?(Last.name=="dequeue"?"出队 ":"队首值 ")+m.Result+"　·　":"";
+            return result+"front = "+m.front+"　rear = "+((m.front+m.count)%8)+"　·　"+m.count+" / 8"+(m.count==8?"（队满）":m.count==0?"（队空）":"");
+        }
+        if(lesson.id=="hash"){
+            string result="";
+            if(pos>0&&m.Result.HasValue){
+                int key=Last.args[0],slot=m.Result.Value;
+                int probes=m.Probes;
+                string detail=Last.name=="findKey"?(slot<0?"未找到":"命中"):
+                    slot<0?"表已满，插入失败":m.Duplicate?"键已存在，未重复插入":"已插入";
+                result=detail+" "+key+(slot<0?"":"，槽位 ["+slot+"]")+"　·　探测 "+probes+" 次　·　";
+            }
+            return result+"已用 "+m.count+" / 7";
+        }
+        if(lesson.id=="stack"){
+            string result=m.Result.HasValue?(Last.name=="pop"?"出栈 ":"栈顶值 ")+m.Result+"　·　":"";
+            return result+"top = "+(m.count-1)+"　·　"+m.count+" / 32"+(m.count==32?"（栈满）":m.count==0?"（栈空）":"");
+        }
+        if((lesson.id=="bst"||lesson.id=="heap")&&m.editing!=0)
+            return "结构已拆开　·　剩余 "+(m.count-m.missing.Sum())+" 个节点　·　重建后可继续操作";
+        if(lesson.id=="bst"){
+            if(pos>0&&Last.name=="searchTree"&&m.Result.HasValue)
+                return m.Result==0?"未找到 "+Last.args[0]:"找到 "+Last.args[0]+"，节点编号 ["+m.Result+"]";
+            if(pos>0&&m.Result.HasValue)
+                return m.Result==0?"未能插入":"插入 "+m.values[m.Result.Value]+"，节点编号 ["+m.Result+"]　·　节点数 "+m.count;
+            return m.count==0?"空树":"根节点值 "+m.values[m.root]+"　·　节点数 "+m.count;
+        }
+        if(lesson.id=="heap")return (m.Result.HasValue?"取出 "+m.Result+"　·　":"")+(m.count==0?"空堆":"堆顶 "+m.values[0]+"　·　元素数 "+m.count);
         return "元素数 "+m.count+(m.Result.HasValue?"　函数返回 "+m.Result:"");
     }
     public static string Indent(string s){return string.Join("\n",s.Split('\n').Select(x=>x==""?"":"    "+x));}

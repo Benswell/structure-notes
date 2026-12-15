@@ -14,6 +14,14 @@ internal sealed class ScrollPane : Panel {
     readonly bool hasHorizontal;
     [StructLayout(LayoutKind.Sequential)]
     struct ScrollInfo { public int Size, Mask, Min, Max, Page, Position, Track; }
+    // A forced RichEdit bar can retain an old range when all text fits.
+    // Ask the native control whether the bar is actually operable.
+    [StructLayout(LayoutKind.Sequential)]
+    struct BarInfo {
+        public int Size,Left,Top,Right,Bottom,Arrow,Start,End,Reserved;
+        public int Bar,First,Before,Thumb,After,Last;
+    }
+    [DllImport("user32.dll")] static extern bool GetScrollBarInfo(IntPtr hwnd,int id,ref BarInfo info);
     [DllImport("user32.dll")] static extern bool GetScrollInfo(IntPtr hwnd, int bar, ref ScrollInfo info);
     [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr hwnd, int msg, IntPtr w, ref Point point);
 
@@ -50,6 +58,15 @@ internal sealed class ScrollPane : Panel {
     void ReadRange(Rail rail, int axis) {
         var info = new ScrollInfo { Size = Marshal.SizeOf(typeof(ScrollInfo)), Mask = 7 };
         GetScrollInfo(content.Handle, axis, ref info);
+        if (info.Max - info.Min + 1 > info.Page && content is RichTextBox) {
+            var state = new BarInfo { Size = Marshal.SizeOf(typeof(BarInfo)) };
+            const int verticalId = -5, horizontalId = -6, disabledOrHidden = 0x8001;
+            if (GetScrollBarInfo(content.Handle,axis==1?verticalId:horizontalId,ref state)
+                && (state.Bar & disabledOrHidden)!=0) {
+                rail.SetRange(0,0,1,0);
+                return;
+            }
+        }
         rail.SetRange(info.Min, info.Max, info.Page, info.Position);
     }
     void SetPosition(bool upDown, int position) {
@@ -127,6 +144,7 @@ internal sealed class ScrollPane : Panel {
 internal sealed class ValueStepper : UserControl {
     readonly TextBox number = new TextBox();
     readonly Button minus = new Button(), plus = new Button();
+    public event EventHandler ValueChanged;
     int committed=40;
     const int Limit=9999;
     public int Value {
@@ -139,6 +157,7 @@ internal sealed class ValueStepper : UserControl {
         number.BackColor=BackColor;number.ForeColor=Look.Ink;number.AccessibleName="操作数值";
         number.MaxLength=6;Controls.Add(number);
         Setup(minus,"−","减少数值",-1);Setup(plus,"+","增加数值",1);
+        number.TextChanged+=delegate{if(ValueChanged!=null)ValueChanged(this,EventArgs.Empty);};
         number.Leave+=delegate{Value=Value;};
         number.KeyDown+=(o,e)=>{
             if(e.KeyCode==Keys.Up || e.KeyCode==Keys.Down || e.KeyCode==Keys.Enter){

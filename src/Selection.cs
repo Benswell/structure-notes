@@ -18,6 +18,7 @@ public partial class LabCanvas {
         return Distance(p,Mix(a,b,den==0?0:Clamp(((p.X-a.X)*dx+(p.Y-a.Y)*dy)/den,0,1)));
     }
     void TryEdge(PointF p,int a,int b,ref float best){
+        if(!cells.ContainsKey(a)||!cells.ContainsKey(b))return;
         var points=Curve(a,b);
         for(int k=1;k<points.Length;k++){
             float d=SegmentDistance(p,points[k-1],points[k]);
@@ -41,9 +42,16 @@ public partial class LabCanvas {
             }
         }
     }
-    protected override bool IsInputKey(Keys k){return k==Keys.Back || base.IsInputKey(k);}
+    protected override bool IsInputKey(Keys k){return k==Keys.Back||k==Keys.Escape||base.IsInputKey(k);}
     protected override void OnKeyDown(KeyEventArgs e){
-        base.OnKeyDown(e);if(e.KeyData==Keys.Back && source<0 && movingId<0 && DeleteSelection!=null){DeleteSelection();e.Handled=true;e.SuppressKeyPress=true;}
+        base.OnKeyDown(e);
+        if(e.KeyData==Keys.Escape){
+            if(!CancelGesture()){Deselect();if(Pick!=null)Pick();}
+            e.Handled=true;e.SuppressKeyPress=true;
+        }
+        if(e.KeyData==Keys.Back&&source<0&&movingId<0&&!panning&&DeleteSelection!=null){
+            DeleteSelection();e.Handled=true;e.SuppressKeyPress=true;
+        }
     }
 }
 

@@ -262,19 +262,25 @@ public sealed partial class CourseExample {
         Row("        swapAt(j, j-1);", "        values[j], values[j-1] = values[j-1], values[j]");
         Row("        j--;", "        j -= 1"); Row("    }", ""); Row("}", "");
         int[] a = (int[])m.values.Clone();
-        At(0, m.count == 0 ? -1 : 0, "首元素自成一个有序段。后面的元素依次插入该段。");
+        At(0, m.count == 0 ? -1 : 0, m.count==0 ? "顺序表为空。" : "首元素自成一个有序段。后面的元素依次插入该段。");
+        Focus(0, Math.Min(0,m.count-1));
         for (int i = 1; i < m.count; i++) {
             int j = i, key = a[i];
             At(1, i, "取出本轮待插入值 " + key + "，左侧已有 " + i + " 个有序元素。");
+            Focus(0, i-1);
             while (j > 0 && a[j] < a[j-1]) {
                 At(2, j-1, key + " 比左邻 " + a[j-1] + " 小，要向前移动。");
+                Focus(j-1, j);
                 SwapValues(a, j, j-1);
                 At(3, j-1, "交换相邻元素，将 " + key + " 左移一位。", new Command("swapAt", j, j-1));
+                Focus(j-1, j);
                 j--;
             }
             At(2, j, "本轮落在下标 " + j + "，区间 [0, " + i + "] 已有序。相等时停止，保留原次序。");
+            Focus(0, i);
         }
         At(0, -1, "排序完成，共 " + m.count + " 个元素。");
+        Focus(0, m.count-1);
     }
 
     void QuickExample(Model m) {
@@ -293,26 +299,33 @@ public sealed partial class CourseExample {
         At(13, -1, "用区间末尾元素作枢轴，先完成一次划分，再递归处理两侧。");
         QuickPartition((int[])m.values.Clone(), 0, m.count-1);
         At(13, -1, "所有子区间处理完毕。");
+        Focus(0, m.count-1);
     }
     void QuickPartition(int[] a, int lo, int hi) {
         if (lo >= hi) {
-            At(1, lo == hi ? lo : -1, lo == hi ? "区间只剩下标 " + lo + "，直接返回。" : "当前子区间为空，直接返回。"); return;
+            At(1, lo == hi ? lo : -1, lo == hi ? "区间只剩下标 " + lo + "，直接返回。" : "当前子区间为空，直接返回。");
+            Focus(lo, hi);return;
         }
         int pivot = a[hi], cut = lo;
         At(2, hi, "处理 [" + lo + ", " + hi + "]，选取枢轴 " + pivot + "。");
+        Focus(lo, hi);
         for (int j = lo; j < hi; j++) {
             At(4, j, "比较 " + a[j] + " 和枢轴 " + pivot + "，左区间的下一个位置是 " + cut + "。");
+            Focus(j, hi, true);
             if (a[j] > pivot) continue;
             if (cut != j) {
                 SwapValues(a, cut, j);
                 At(5, cut, "交换下标 " + cut + " 与 " + j + "，把较小或相等的值归入左区间。", new Command("swapAt", cut, j));
+                Focus(cut, j, true);
             }
             cut++; At(6, cut-1, "左区间扩展到下标 " + (cut-1) + "。");
+            Focus(lo, cut-1);
         }
         SwapValues(a, cut, hi);
         At(9, cut, "枢轴 " + pivot + " 落到最终位置 [" + cut + "]。", new Command("swapAt", cut, hi));
-        At(10, cut, "递归处理左侧区间。"); QuickPartition(a, lo, cut-1);
-        At(11, cut, "左侧完成，递归处理右侧区间。"); QuickPartition(a, cut+1, hi);
+        Focus(cut, cut);
+        At(10, cut, "递归处理左侧区间。"); Focus(lo, cut-1); QuickPartition(a, lo, cut-1);
+        At(11, cut, "左侧完成，递归处理右侧区间。"); Focus(cut+1, hi); QuickPartition(a, cut+1, hi);
     }
 
     void MergeExample(Model m) {
@@ -340,11 +353,13 @@ public sealed partial class CourseExample {
                 int left = lo, right = mid;
                 var buf = new List<int>();
                 At(6, lo, "合并两个有序段 [" + lo + ", " + mid + ") 和 [" + mid + ", " + hi + ")。");
+                Focus(lo, hi-1);
                 for (int k = lo; k < hi; k++) {
                     bool takeLeft = right == hi || (left < mid && a[left] <= a[right]);
                     int source = takeLeft ? left++ : right++;
                     buf.Add(a[source]);
                     At(takeLeft ? 9 : 10, source, "取" + (takeLeft ? "左" : "右") + "段的 " + a[source] + "，缓冲区为 " + string.Join("、", buf) + "。");
+                    Focus(lo, hi-1);
                 }
                 // The canvas stores the same items throughout a merge; materialize
                 // the write-back as a single visual permutation of the interval.
@@ -356,9 +371,11 @@ public sealed partial class CourseExample {
                     edits.Add(new Command("swapAt", k, source));
                 }
                 At(12, lo, "将缓冲区整体写回 [" + lo + ", " + hi + ")。", edits.ToArray());
+                Focus(lo, hi-1);
             }
         }
         At(1, -1, "段长已覆盖全表，归并排序结束。");
+        Focus(0, m.count-1);
     }
 
     void BoundExample(Model m, int key, bool range) {
@@ -381,14 +398,19 @@ public sealed partial class CourseExample {
             Row("return -1;", "return -1");
         }
         At(0, -1, "目标 " + key + "。先找第一个大于等于它的位置，使用左闭右开区间 [0, " + m.count + ")。");
+        Focus(0, m.count-1);
         int first = TraceBound(m, key, 0, false);
         At(6, first < m.count ? first : -1, "左边界为 " + first + "。");
+        if (first < m.count) Focus(first, first);
         if (range) {
             At(7, first < m.count ? first : -1, "保持左端点，从这里找第一个严格大于 " + key + " 的位置。");
+            Focus(first, m.count-1);
             int end = TraceBound(m, key, first, true);
             At(13, first < end ? first : -1, "相等值占据区间 [" + first + ", " + end + ")，出现 " + (end-first) + " 次。");
+            Focus(first, end-1);
         } else if (first < m.count && m.values[first] == key) {
             At(7, first, "验证 values[" + first + "] = " + key + "，这是第一次出现的下标。");
+            Focus(first, first);
         } else {
             At(8, -1, "边界落在表尾，或该位置的值更大。返回 -1。");
         }
@@ -399,6 +421,7 @@ public sealed partial class CourseExample {
         while (lo < hi) {
             int mid = lo + (hi-lo)/2;
             At(upper ? 9 : 2, mid, "候选区间 [" + lo + ", " + hi + ")，中点值 " + m.values[mid] + "。");
+            Focus(lo, hi-1);
             if (m.values[mid] < key || (upper && m.values[mid] == key)) {
                 lo = mid + 1;
                 At(upper ? 10 : 3, mid, "这个位置及其左侧均可排除，lo 移到 " + lo + "。");
@@ -406,6 +429,7 @@ public sealed partial class CourseExample {
                 hi = mid;
                 At(upper ? 11 : 4, mid, "中点仍可能是边界，令 hi = " + hi + "。");
             }
+            Focus(lo, hi-1);
         }
         return lo;
     }
