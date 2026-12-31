@@ -42,10 +42,16 @@ jobs:
         shell: pwsh
         run: |
           $exe = (Get-ChildItem 'artifacts/Release/*.exe' | Select-Object -First 1).FullName
-          Copy-Item $exe 'artifacts/Release/structure-notes.exe'
+          $bundle = New-Item -ItemType Directory -Path 'artifacts/portable' -Force
+          Copy-Item $exe (Join-Path $bundle.FullName 'structure-notes.exe')
+          Copy-Item 'artifacts/Release/Microsoft.Web.WebView2.*.dll' $bundle.FullName
+          Copy-Item 'artifacts/Release/runtimes' $bundle.FullName -Recurse
+          Copy-Item 'LICENSE' $bundle.FullName
+          $licenses = New-Item -ItemType Directory -Path 'artifacts/portable/licenses' -Force
+          Copy-Item 'src/vendor/webview2/*.txt', 'ui/THIRD-PARTY.txt' $licenses.FullName
 
       - uses: actions/upload-artifact@v4
         with:
           name: structure-notes-windows
-          path: artifacts/Release/structure-notes.exe
+          path: artifacts/portable/
           if-no-files-found: error

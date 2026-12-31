@@ -118,7 +118,7 @@ public sealed class Prefs {
     public int Page = -1;
     public int ReaderTab;
 
-    static string Folder {
+    internal static string Folder {
         get { return Path.Combine(Environment.GetEnvironmentVariable("APPDATA") ??
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "结构手记 · 焕新版"); }
     }

@@ -7,11 +7,11 @@ using System.Collections.Generic;
 public partial class Studio {
     readonly BookHeader hero=new BookHeader();
     readonly Panel sideHead=new Panel();
-    readonly ComboBox chapterPick=new FilterPicker();
+    readonly FilterPicker chapterPick=new FilterPicker{AccessibleName="课程章节",MenuIcon=Glyph.Book};
     readonly List<Reading> book=Handbook.Load();
     readonly Button[] readerButtons={new StudioButton(),new StudioButton(),new StudioButton()};
     readonly Dictionary<string,Exercise> tasks=Exercise.Load();
-    readonly ComboBox taskPick=new FilterPicker(),samplePick=new FilterPicker();
+    readonly ComboBox taskPick=new FilterPicker{AccessibleName="选择例题",MenuIcon=Glyph.Code},samplePick=new FilterPicker{AccessibleName="样例输入",MenuIcon=Glyph.Play};
     readonly FlowLayoutPanel problemBar=new FlowLayoutPanel();
     readonly LinkLabel original=new LinkLabel();
     readonly Button replay=new StudioButton();
@@ -69,7 +69,7 @@ public partial class Studio {
         for(int i=0;i<3;i++){int index=i;var b=readerButtons[i];b.Text=new[]{"讲义","例题练习","题解与答案"}[i];b.AutoSize=true;Look.Button(b,false);b.Margin=new Padding(0,2,7,0);
             b.Click+=(o,e)=>{readerTab=index;answer=false;RenderTutorial();};nav.Controls.Add(b);}
         top.Controls.Add(nav,0,0);layout.Controls.Add(top,0,0);
-        var sheet=new Panel{Dock=DockStyle.Fill,Padding=new Padding(24,16,22,10),BackColor=Look.Card};layout.Controls.Add(Surface.Wrap(sheet,new Padding(6)),0,2);
+        var sheet=new Panel{Dock=DockStyle.Fill,Padding=new Padding(29,22,29,14),BackColor=Look.Card};layout.Controls.Add(Surface.Wrap(sheet,new Padding(6)),0,2);
         videoLink.Dock=DockStyle.Fill;videoLink.Margin=new Padding(0,2,2,14);Look.Button(videoLink,false);
         videoLink.BackColor=Look.Page;videoLink.ForeColor=Look.Muted;
         videoLink.Click+=(o,e)=>{try{System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(reading.Url){UseShellExecute=true});}
@@ -108,7 +108,7 @@ public partial class Studio {
             Look.Button(b,false);nextPrev.Controls.Add(b,d<0?0:2,0);
             b.Click+=delegate{int n=book.IndexOf(reading)+d;if(n>=0&&n<book.Count)NavigateToReading(book[n]);};
         }
-        pageNumber.Dock=DockStyle.Fill;pageNumber.ForeColor=Look.Muted;pageNumber.TextAlign=ContentAlignment.MiddleCenter;
+        pageNumber.Dock=DockStyle.Fill;pageNumber.ForeColor=Look.Accent;pageNumber.TextAlign=ContentAlignment.MiddleCenter;
         nextPrev.Controls.Add(pageNumber,1,0);
     }
     void Append(string text,Font font,Color ink){
@@ -241,6 +241,7 @@ public partial class Studio {
     protected override bool ProcessCmdKey(ref Message msg,Keys key){
         if(activeReplay!=null)return activeReplay.HandleKey(key)||base.ProcessCmdKey(ref msg,key);
         if(key==Keys.F1){ShowShortcuts();return true;}
+        if(key==(Keys.Control|Keys.K)){OpenPlanner();return true;}
         if(key==(Keys.Control|Keys.F)){ToggleSearch();return true;}
         if(searchOpen){
             if(key==Keys.Escape){CloseSearch();return true;}

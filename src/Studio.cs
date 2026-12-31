@@ -20,7 +20,7 @@ public partial class Studio : DeskWindow {
     readonly RichTextBox function=CodeBox(),calls=CodeBox(),trace=CodeBox();
     readonly ValueStepper input=new ValueStepper();
     readonly Button[] languageButtons=new Button[4];
-    readonly ComboBox ops=new FilterPicker();
+    readonly ComboBox ops=new FilterPicker{MenuIcon=Glyph.Code};
     int language;
     readonly ToolStrip actions=new ToolStrip(),tools=new ToolStrip();
     readonly TabControl details=new TabControl();
@@ -40,23 +40,29 @@ public partial class Studio : DeskWindow {
         var screen=Screen.PrimaryScreen.WorkingArea;Size=new Size(Math.Min(Width,screen.Width),Math.Min(Height,screen.Height));
         var shell=Grid(1,2);shell.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,220));shell.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));Controls.Add(shell);
         FindLesson=()=>{if(activeReplay==null)ToggleSearch();};
-        var sidebar=Grid(7,1);sidebar.BackColor=Look.Side;sidebar.Padding=new Padding(14,16,14,12);
-        Rows(sidebar,46,46,46,46,62,-1,46);shell.Controls.Add(sidebar,0,0);
+        var sidebar=Grid(4,1);sidebar.BackColor=Look.Side;sidebar.Padding=new Padding(12,15,12,12);
+        Rows(sidebar,54,56,-1,42);
+        sidebar.SizeChanged+=delegate{
+            bool compact=sidebar.Height<650;
+            sidebar.RowStyles[0].Height=compact?45:54;
+            for(int j=0;j<Math.Min(5,picks.RowCount-1)&&j<picks.RowStyles.Count;j++)picks.RowStyles[j].Height=compact?38:47;
+        };shell.Controls.Add(sidebar,0,0);
         var libraryMode=new StudioButton();
         Button[] nav={guideMode,readMode,labMode,libraryMode};
         for(int i=0;i<nav.Length;i++){
             var btn=(StudioButton)nav[i];
             btn.Text=new[]{"上手指南","课程讲义","交互实验","实例库"}[i];
             btn.Icon=new[]{Glyph.Compass,Glyph.Book,Glyph.Lab,Glyph.Play}[i];btn.Navigation=true;
-            btn.Dock=DockStyle.Fill;btn.Margin=new Padding(1,3,1,3);
-            Look.Button(btn,false);sidebar.Controls.Add(btn,0,i);
+            btn.TabStyle=true;
+            Look.Button(btn,false);
         }
+        SetNavigation(nav);
         guideMode.Click+=delegate{OpenStartGuide();};
         readMode.Click+=delegate{SwitchMode(true);};
         labMode.Click+=delegate{SwitchMode(false);};
         libraryMode.Click+=delegate{OpenLibrary();};
         sideHead.Dock=DockStyle.Fill;sideHead.Margin=new Padding(1,4,1,3);
-        sidebar.Controls.Add(sideHead,0,4);sideHead.Controls.Add(listTitle);
+        sidebar.Controls.Add(sideHead,0,1);sideHead.Controls.Add(listTitle);
         sideHead.Paint+=delegate(object o,PaintEventArgs e){
             using(var pen=new Pen(Look.Rule))e.Graphics.DrawLine(pen,6,10,sideHead.Width-6,10);
         };
@@ -64,23 +70,33 @@ public partial class Studio : DeskWindow {
         chapterPick.DropDownStyle=ComboBoxStyle.DropDownList;chapterPick.Dock=DockStyle.Bottom;
         chapterPick.ItemHeight=23;sideHead.Controls.Add(chapterPick);chapterPick.BringToFront();
         var names=Handbook.Chapters.Select((n,i)=>(i==0?n:"第"+"一二三四五六七八"[i-1]+"章  "+n)).ToArray();chapterPick.Items.AddRange(names);
+        var byChapter=book.ToLookup(x=>x.Chapter,x=>x.Page);
+        chapterPick.PageRanges=Enumerable.Range(0,names.Length).Select(i=>{
+            var pages=byChapter[i];
+            if(!pages.Any())return "";
+            return "P"+pages.First()+(pages.First()==pages.Last()?"":"–"+pages.Last());
+        }).ToArray();
         chapterPick.SelectedIndexChanged+=(o,e)=>{if(tutorial&&!loadingNav)ShowReadingIndex(null);};
         chapters.Dock=DockStyle.Fill;chapters.BorderStyle=BorderStyle.None;chapters.BackColor=Look.Side;chapters.ForeColor=Look.Ink;
         chapters.DrawMode=DrawMode.OwnerDrawFixed;chapters.ItemHeight=38;chapters.DrawItem+=DrawChapter;
         chapters.AccessibleName="章节目录";
-        chapterList=new ScrollPane(chapters);sideList.Controls.Add(chapterList);sidebar.Controls.Add(sideList,0,5);
-        Rows(picks,40,40,40,40,40,-1);sideList.Controls.Add(picks);
+        chapterList=new ScrollPane(chapters);sideList.Controls.Add(chapterList);sidebar.Controls.Add(sideList,0,2);
+        Rows(picks,47,47,47,47,47,-1);sideList.Controls.Add(picks);
         int k=0;
         foreach(int p in new[]{12,21,63,74,94}){
             int target=p;
-            var link=new StudioButton{Navigation=true,Dock=DockStyle.Fill,Text=book.First(r=>r.Page==target).Title,
+            var link=new StudioButton{Navigation=true,Hint="P"+p,Dock=DockStyle.Fill,Text=book.First(r=>r.Page==target).Title,
                 Icon=new[]{Glyph.List,Glyph.Stack,Glyph.Graph,Glyph.Search,Glyph.Code}[k],Margin=new Padding(1,1,1,2)};
             Look.Button(link,false);link.Click+=delegate{GoPage(target);};picks.Controls.Add(link,0,k++);
         }
-        var keys=new StudioButton{Text="快捷键",Icon=Glyph.Keys,Hint="F1",Navigation=true,Dock=DockStyle.Fill};
-        Look.Button(keys,false);keys.Click+=delegate{ShowShortcuts();};sidebar.Controls.Add(keys,0,6);
-        main.Padding=new Padding(26,19,26,20);Rows(main,108,-1);shell.Controls.Add(main,1,0);
-        main.SizeChanged+=delegate{main.Padding=main.Height<625?new Padding(18,8,18,8):new Padding(26,19,26,20);};
+        var planner=new StudioButton{Text="复习计划",Icon=Glyph.Calendar,Hint="Ctrl+K",Navigation=true,Dock=DockStyle.Fill,
+            AccessibleName="复习计划 Ctrl+K",Margin=new Padding(1,2,1,5)};
+        Look.Button(planner,true);planner.Font=Look.Ui(10.5f,FontStyle.Bold);planner.Click+=delegate{OpenPlanner();};
+        sidebar.Controls.Add(planner,0,0);
+        var keys=new StudioButton{Text="键盘快捷键",Icon=Glyph.Keys,Hint="F1",Navigation=true,Dock=DockStyle.Fill};
+        Look.Button(keys,false);keys.Click+=delegate{ShowShortcuts();};sidebar.Controls.Add(keys,0,3);
+        main.Padding=new Padding(28,20,28,24);Rows(main,108,-1);shell.Controls.Add(main,1,0);
+        main.SizeChanged+=delegate{main.Padding=main.Height<625?new Padding(18,8,18,8):new Padding(28,20,28,24);};
         main.Controls.Add(hero,0,0);content.Dock=DockStyle.Fill;main.Controls.Add(content,0,1);content.Controls.Add(labPage);content.Controls.Add(lessonPage);
         labPage.Dock=lessonPage.Dock=DockStyle.Fill;
         BuildLab();BuildTutorial();BuildGuide();
@@ -148,14 +164,17 @@ public partial class Studio : DeskWindow {
         var r=e.Bounds;var g=e.Graphics;bool on=e.Index==chapters.SelectedIndex;
         g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
         using(var b=new SolidBrush(Look.Side))g.FillRectangle(b,r);
-        if(on)Symbols.Box(g,new Rectangle(r.X+1,r.Y+2,r.Width-3,r.Height-4),Look.Pale,13,Color.Transparent);
+        if(on){
+            Symbols.Box(g,new Rectangle(r.X+1,r.Y+2,r.Width-3,r.Height-4),Look.Pale,13,Color.Transparent);
+            Symbols.Box(g,new Rectangle(r.X+1,r.Y+10,3,r.Height-20),Look.Accent,3,Color.Transparent);
+        }
         if(!tutorial)NavGlyph.Draw(g,e.Index,r.X+12,r.Y+(r.Height-15)/2,on?Look.Accent:Look.Muted);
         else {
             var entry=chapters.Items[e.Index] as Reading;
             if(entry==null)return;
-            Symbols.Text(g,"P"+entry.Page,mono,new Rectangle(r.X+8,r.Y,42,r.Height),on?Look.Accent:Look.Faint);
+            Symbols.Text(g,"P"+entry.Page,mono,new Rectangle(r.X+10,r.Y,38,r.Height),on?Look.Accent:Look.Faint);
         }
-        int x=tutorial?51:42;
+        int x=tutorial?48:40;
         Symbols.Text(g,chapters.Items[e.Index].ToString(),ui,new Rectangle(r.X+x,r.Y,r.Width-x-4,r.Height),on?Look.Accent:Look.Body);
     }
     static void SetupStrip(ToolStrip t){t.GripStyle=ToolStripGripStyle.Hidden;t.Dock=DockStyle.Fill;t.BackColor=Look.Card;t.ForeColor=Look.Ink;t.Renderer=new DeskRenderer();t.Font=new Font("Microsoft YaHei UI",9.5f);t.Margin=Padding.Empty;}
@@ -170,7 +189,7 @@ public partial class Studio : DeskWindow {
         var layout=Grid(4,1);Rows(layout,38,-1,42,32);dashboard.Controls.Add(Surface.Wrap(layout,new Padding(10,6,10,8)),0,0);
         canvasLayout=layout;SetupStrip(tools);tools.AccessibleName="画布工具";linkTool=Tool(tools,"连线",()=>SetMove(false));moveTool=Tool(tools,"移动",()=>SetMove(true));fullTool=Tool(tools,"全屏  F11",ToggleFull);tools.Items.Add(new ToolStripSeparator());
         Tool(tools,"−",()=>ScaleBoard(-.25f));tools.Items.Add(zoomLabel);Tool(tools,"＋",()=>ScaleBoard(.25f));Tool(tools,"居中",()=>{board.CenterView();board.Zoom=1;ScaleBoard(0);});
-        Tool(tools,"重置本节",()=>{State=sessions[State.lesson.id]=new Session(State.lesson);RefreshView();});
+        Tool(tools,"重置本节",ResetLesson).ToolTipText="重置本节，可用 Ctrl+Z 恢复";
         Tool(tools,"重做",()=>MoveHistory(1));Tool(tools,"撤销",()=>MoveHistory(-1));
         // Keep history actions together on the right, separate from drawing modes.
         foreach(var item in tools.Items.OfType<ToolStripButton>().Where(b=>b.Text=="重置本节"||b.Text=="重做"||b.Text=="撤销"))
@@ -247,24 +266,37 @@ public partial class Studio : DeskWindow {
         listTitle.Visible=!tutorial||home;listTitle.Text=home?"推荐讲义":"实验目录";
         chapterList.Visible=!home;picks.Visible=home;
         hero.Section=home?"上手指南     /     单向链表":tutorial?"课程讲义     /     "+Handbook.Chapters[reading.Chapter]+"     /     P"+reading.Page:"交互实验     /     "+State.lesson.group;
-        hero.Heading=home?"让 A 直接指向 C，B 会消失吗？":tutorial?reading.Title:State.lesson.title;
-        hero.Intro=home?"先猜一猜，再切换到「改线后」，看看从 head 出发能访问哪些节点。":tutorial?"":State.lesson.desc;
-        main.RowStyles[0].Height=tutorial&&!home?73:106;
+        hero.Heading=home?"改写指针，B 还在吗？":tutorial?reading.Title:State.lesson.title;
+        hero.Intro=home?"":tutorial?"":State.lesson.desc;
+        main.RowStyles[0].Height=home?87:tutorial?73:106;
+        readerAction.Visible=home;
         hero.Kind=tutorial?reading.Lab:State.lesson.id;UpdatePractice();
         lessonPage.Visible=tutorial&&!home;labPage.Visible=!tutorial;welcome.Visible=home;
         if(home){
-            welcome.BringToFront();ShowDemo(false);
+            welcome.BringToFront();ShowDemo(false);EnsureMap();
             changingTask=true;taskPick.Items.Clear();tasksFor=null;changingTask=false;
             readerAction.Text=sessions["list"].pos==0?"开始链表练习   →":"继续链表练习   →";
             return;
         }
         if(tutorial){lessonPage.BringToFront();RenderTutorial();return;}
         labPage.BringToFront();LayoutDashboard();board.ShowSession(State,viewport.ClientSize);UpdateZoomLabel();RefreshCode();UpdateActions();SetMove(board.Moving);
-        tools.Items.OfType<ToolStripButton>().First(b=>b.Text=="撤销").Enabled=State.pos>0;
-        tools.Items.OfType<ToolStripButton>().First(b=>b.Text=="重做").Enabled=State.pos<State.actions.Count;
+        tools.Items.OfType<ToolStripButton>().First(b=>b.Text=="撤销").Enabled=State.pos>0||State.PreviousReset!=null;
+        tools.Items.OfType<ToolStripButton>().First(b=>b.Text=="重做").Enabled=State.pos<State.actions.Count||State.NextReset!=null;
     }
     void ScaleBoard(float delta){board.Zoom=Math.Min(2.5f,Math.Max(.5f,board.Zoom+delta));board.LayoutCells();board.FitViewport(viewport.ClientSize,false);UpdateZoomLabel();}
+    void ResetLesson(){
+        board.CancelGesture();
+        UseSession(State.ResetWithHistory());
+        status.Text="已重置本节    ·    按 Ctrl+Z 恢复重置前的画布";
+    }
+    void UseSession(Session target){
+        board.Deselect();
+        State=sessions[target.lesson.id]=target;
+        board.ResetDrag();RefreshView();board.Focus();
+    }
     void MoveHistory(int d){
+        if(d<0&&State.pos==0&&State.PreviousReset!=null){UseSession(State.PreviousReset);return;}
+        if(d>0&&State.NextReset!=null&&State.pos==State.ResetAt){UseSession(State.NextReset);return;}
         int n=State.NextHistoryPosition(d);if(n==State.pos)return;
         board.BeforeEdit();board.Deselect();State.pos=n;State.Replay();State.selected=0;RefreshView();board.AfterEdit();
     }

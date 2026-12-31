@@ -41,6 +41,17 @@ public class Session {
     public Model m;
     public List<Command> actions=new List<Command>();
     public int pos, selected;
+    internal Session PreviousReset, NextReset;
+    internal int ResetAt;
+    internal Session ResetWithHistory(){
+        // A reset is its own undo boundary, separate from generated course commands.
+        ResetAt=pos;
+        NextReset=new Session(lesson){PreviousReset=this};
+        var oldest=NextReset;
+        for(int i=0;i<5 && oldest.PreviousReset!=null;i++)oldest=oldest.PreviousReset;
+        oldest.PreviousReset=null;
+        return NextReset;
+    }
     public Session(Lesson spec){lesson=spec; Replay();}
     public void Replay(){
         m=new Model();
@@ -51,6 +62,7 @@ public class Session {
         Record(new Command(name,args));
     }
     void Record(Command command){
+        NextReset=null;
         if(pos<actions.Count)actions.RemoveRange(pos,actions.Count-pos);
         actions.Add(command);pos++;
     }

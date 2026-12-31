@@ -14,7 +14,8 @@ New-Item -ItemType Directory -Force -Path $output | Out-Null
 [xml]$project = Get-Content -LiteralPath (Join-Path $source 'StructureNotes.csproj') -Raw -Encoding UTF8
 $options = @('/nologo', '/codepage:65001', '/utf8output', '/platform:anycpu')
 $references = foreach ($reference in $project.Project.ItemGroup.Reference) {
-    "/reference:$($reference.Include).dll"
+    if ($reference.HintPath) { "/reference:$(Join-Path $source $reference.HintPath)" }
+    else { "/reference:$($reference.Include).dll" }
 }
 $resources = foreach ($resource in $project.Project.ItemGroup.EmbeddedResource) {
     "/resource:$($resource.Include),$($resource.LogicalName)"
@@ -29,11 +30,18 @@ try {
 } finally {
     Pop-Location
 }
+function Copy-WebViewRuntime([string]$Destination) {
+    $vendor = Join-Path $source 'vendor\webview2'
+    Get-ChildItem -LiteralPath $vendor -Filter '*.dll' | Copy-Item -Destination $Destination -Force
+    Copy-Item -LiteralPath (Join-Path $vendor 'runtimes') -Destination $Destination -Recurse -Force
+}
+Copy-WebViewRuntime $output
 Write-Host "已生成 $application"
 
 if ($Test) {
     $testDir = Join-Path $PSScriptRoot 'artifacts\tests'
     New-Item -ItemType Directory -Force -Path $testDir | Out-Null
+    Copy-WebViewRuntime $testDir
     Copy-Item -LiteralPath $application -Destination $testDir -Force
     $previousAppData = $env:APPDATA
     Push-Location -LiteralPath $testDir

@@ -59,7 +59,7 @@ public sealed class ReplayPlayer:UserControl{
     readonly StepRail rail=new StepRail();readonly CodeContext contextCode=new CodeContext();readonly RichTextBox fullCode=new RichTextBox();
     readonly Button play=new StudioButton(),left=new StudioButton(),right=new StudioButton(),rate=new StudioButton(),viewCode=new StudioButton(),leave=new StudioButton(),io=new StudioButton(),copy=new StudioButton();
     readonly Button languageButton=new StudioButton();
-    readonly ContextMenuStrip languageMenu=new ContextMenuStrip();
+    readonly StudyMenu languageMenu=new StudyMenu();
     readonly ToolTip hints=new ToolTip();
     string language="Python";
     readonly Label state=new Label(),description=new Label(),counter=new Label(),result=new Label();
@@ -86,12 +86,12 @@ public sealed class ReplayPlayer:UserControl{
             languageButton.Dock=DockStyle.Fill;languageButton.AutoSize=false;languageButton.Padding=Padding.Empty;languageButton.Margin=new Padding(0,2,0,3);
             languageButton.ForeColor=Look.Accent;languageButton.BackColor=Look.Pale;
             languageButton.AccessibleName="选择推演代码的语言";opts.Controls.Add(languageButton,0,0);
-            languageMenu.BackColor=Look.ControlFill;languageMenu.ForeColor=Look.Ink;languageMenu.ShowImageMargin=false;
-            foreach(string option in new[]{"Python","C","C++","Java"}){
-                var item=new ToolStripMenuItem(option){BackColor=Look.ControlFill,ForeColor=Look.Ink};
-                item.Click+=(o,e)=>ChangeLanguage(item.Text);languageMenu.Items.Add(item);
-            }
-            languageButton.Click+=(o,e)=>{Pause();languageMenu.Show(languageButton,new Point(0,languageButton.Height));};
+            var options=new[]{"Python","C","C++","Java"};
+            foreach(string option in options)languageMenu.AddChoice(option,delegate{ChangeLanguage(option);});
+            languageButton.Click+=delegate{
+                Pause();
+                languageMenu.Present(languageButton,"代码语言",Glyph.Code,Array.IndexOf(options,language),0);
+            };
         }
         int j=1;foreach(var b in new[]{viewCode,io,copy}){b.AutoSize=false;b.Dock=DockStyle.Fill;b.Padding=Padding.Empty;b.Margin=new Padding(1,2,1,3);opts.Controls.Add(b,j++,0);}codePanel.Controls.Add(opts,0,0);
         editor.Dock=DockStyle.Fill;editor.Controls.Add(contextCode);contextCode.Bind(task.Code);

@@ -10,10 +10,10 @@ public partial class Studio {
     readonly Label demoTrace=new Label(),demoHint=new Label();
     readonly TableLayoutPanel welcome=Grid(3,1);
     void BuildGuide(){
-        Rows(welcome,-1,56,101);
+        Rows(welcome,-1,52,92);
         welcome.Visible=false;
         content.Controls.Add(welcome);
-        var layout=Grid(3,1);Rows(layout,58,-1,82);
+        var layout=Grid(3,1);Rows(layout,58,-1,64);
         var surface=Surface.Wrap(layout,new Padding(4,4,4,4));
         welcome.Controls.Add(surface,0,0);
         var strip=Grid(1,3);
@@ -30,24 +30,31 @@ public partial class Studio {
             b.Click+=(o,e)=>ShowDemo(o==afterDemo);
             strip.Controls.Add(b,++n,0);
         }
-        diagram.Switch=ShowDemo;layout.Controls.Add(diagram,0,1);
+        diagram.Switch=ShowDemo;
+        layout.Controls.Add(mapHost,0,1);mapHost.Controls.Add(diagram);
+        Shown+=delegate{mapAvailable=true;EnsureMap();};
         var footer=Grid(1,2);
         footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));footer.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,180));
         footer.Padding=new Padding(22,15,18,15);footer.Paint+=DrawGuideRule;
         demoHint.TextAlign=ContentAlignment.MiddleLeft;demoHint.Dock=DockStyle.Fill;demoHint.ForeColor=Look.Body;
         demoHint.Font=Look.Ui(10.5f,FontStyle.Regular);footer.Controls.Add(demoHint,0,0);
-        readerAction.Dock=DockStyle.Fill;readerAction.Text="开始链表练习   →";Look.Primary(readerAction);
+        readerAction.Text="开始链表练习   →";Look.Primary(readerAction);
+        readerAction.Size=new Size(166,42);
+        hero.Controls.Add(readerAction);
+        hero.SizeChanged+=delegate{readerAction.Location=new Point(Math.Max(0,hero.Width-readerAction.Width-1),17);};
         readerAction.Font=Look.Ui(11,FontStyle.Bold);
         readerAction.Click+=delegate{
             State=sessions["list"];SwitchMode(false);SetMove(false);board.Focus();
         };
-        footer.Controls.Add(readerAction,1,0);layout.Controls.Add(footer,0,2);
-        var more=LabelText("继续探索",12,true,Look.Ink);more.Margin=new Padding(1,9,0,0);
+        var plan=new StudioButton{Text="复习这节讲义",Icon=Glyph.Calendar,Dock=DockStyle.Fill};
+        Look.Button(plan,false);plan.Click+=delegate{OpenPlanner(12);};
+        footer.Controls.Add(plan,1,0);layout.Controls.Add(footer,0,2);
+        var more=LabelText("延伸学习",11,true,Look.Body);more.Margin=new Padding(1,9,0,0);
         welcome.Controls.Add(more,0,1);
         var choices=Grid(1,2);
         for(int i=0;i<2;i++)choices.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));
-        var lesson=new FurtherLink(Glyph.Book,"单链表的定义","读讲义，认识表头和后继节点",Look.Accent);
-        var cycle=new FurtherLink(Glyph.Play,"快慢指针找环入口","逐步看两个指针在哪里相遇",Color.FromArgb(165,177,255));
+        var lesson=new FurtherLink(Glyph.Book,"单链表的定义","P12    ·    理解表头与后继节点",Look.Accent);
+        var cycle=new FurtherLink(Glyph.Play,"快慢指针找环入口","算法推演    ·    观察指针相遇",Color.FromArgb(174,175,255));
         lesson.Margin=new Padding(0,0,7,0);cycle.Margin=new Padding(7,0,0,0);
         lesson.Click+=delegate{GoPage(12);};
         cycle.Click+=delegate{PlaySample(ExampleCatalog.All.First(x=>x.Id=="list.cycle"));};
@@ -59,8 +66,8 @@ public partial class Studio {
             welcome.RowStyles[1].Height=compact?40:56;
             welcome.RowStyles[2].Height=compact?78:101;
             layout.RowStyles[0].Height=compact?48:58;
-            layout.RowStyles[2].Height=compact?64:82;
-            footer.Padding=compact?new Padding(14,7,12,7):new Padding(22,15,18,15);
+            layout.RowStyles[2].Height=compact?55:68;
+            footer.Padding=compact?new Padding(12,5,12,5):new Padding(16,10,17,10);
             strip.Padding=compact?new Padding(12,4,10,4):new Padding(22,9,17,8);
         };
     }
@@ -69,9 +76,9 @@ public partial class Studio {
     }
     void ShowDemo(bool after){
         Look.Button(beforeDemo,!after);Look.Button(afterDemo,after);
-        diagram.Changed=after;diagram.Invalidate();
+        diagram.Changed=after;diagram.Invalidate();SyncMap();
         demoTrace.Text=after?"head  →  A  →  C  →  null":"head  →  A  →  B  →  C  →  null";
-        demoHint.Text=after?"B 仍指向 C，但从 head 已经走不到 B 了。":"从 A 的 next 圆点拖到 C，试试改变访问路径。";
+        demoHint.Text=after?"B 还在，但从 head 已经走不到 B 了。":"从 A 的圆点拖到 C，或点「改线后」。";
         diagram.AccessibleName=demoTrace.Text+"。"+demoHint.Text;
     }
     void GoPage(int page){
@@ -99,7 +106,7 @@ internal sealed class FurtherLink : StudioButton {
         var g=e.Graphics;g.Clear(Look.Page);g.SmoothingMode=SmoothingMode.AntiAlias;
         int x=Width<345?14:22,y=Height/2;
         Symbols.Box(g,new Rectangle(1,1,Width-3,Height-3),hot?Look.ControlFill:Look.Card,24,hot||Focused&&ShowFocusCues?ink:Look.Rule);
-        Symbols.Box(g,new Rectangle(x,y-21,42,42),Look.Mix(Look.Card,ink,.12f),20,Color.Transparent);
+        Symbols.Box(g,new Rectangle(x,y-21,42,42),Look.Mix(Look.Card,ink,.14f),22,Color.Transparent);
         Symbols.Draw(g,Icon,x+21,y,ink,24);
         Symbols.Text(g,Text,heading,new Rectangle(x+57,y-24,Width-x-102,24),Look.Ink);
         Symbols.Text(g,detail,label,new Rectangle(x+57,y+3,Width-x-90,24),Look.Muted);
@@ -183,7 +190,7 @@ internal sealed class PointerDemo : Control {
             float x=(i-1)*255;
             bool muted=i==1&&Changed;
             Color c=dragging&&NodeAt(cursor)==i?Look.Warn:muted?Look.Faint:Look.Accent;
-            Color bg=muted?Look.ControlFill:i==0||Changed?Look.Pale:Color.FromArgb(33,47,64);
+            Color bg=muted?Look.ControlFill:i==0||Changed?Look.Pale:Look.ControlFill;
             if(dragging&&NodeAt(cursor)==i)bg=Look.Mix(bg,Look.Warn,.23f);
             var rect=new RectangleF(x-88,-7,176,72);
             using(var shape=Look.Round(rect,22))

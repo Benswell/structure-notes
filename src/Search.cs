@@ -15,7 +15,17 @@ public partial class Studio {
     readonly List<Reading> searchResults = new List<Reading>();
 
     void ToggleSearch() {
-        if (searchOpen) CloseSearch(); else OpenSearch();
+        if(searchOpen){CloseSearch();return;}
+        if(full!=null||activeReplay!=null)return;
+        try{
+            int current=tutorial&&reading!=null?reading.Page:ReadingForLab().Page;
+            using(var window=new ReviewPlanner(book,current,true)){
+                window.ShowDialog(this);
+                if(window.Target>0)GoPage(window.Target);
+                else if(window.Target<0)OpenPlanner();
+                else if(window.Failed)OpenSearch();
+            }
+        }catch(Exception){OpenSearch();}
     }
 
     void OpenSearch() {
@@ -24,8 +34,8 @@ public partial class Studio {
         PlaceSearch();
         searchHost.Visible = true;
         searchHost.BringToFront();
-        searchQuery.Text = "";
-        FillHits("");
+        if (searchQuery.TextLength == 0) FillHits("");
+        else searchQuery.Clear(); // TextChanged 会填充一次列表。
         searchQuery.Focus();
     }
 
@@ -139,41 +149,22 @@ public partial class Studio {
     }
 
     void FillHits(string query) {
-        string q = (query ?? "").Trim();
+        string q = LessonIndex.Fold(query).Trim();
         searchResults.Clear();
         searchHits.BeginUpdate();
-        searchHits.Items.Clear();
-        foreach(var item in book.OrderBy(row=>SearchRank(row,q))) {
-            if (q.Length > 0 && !Matches(item, q)) continue;
-            searchResults.Add(item);
-            searchHits.Items.Add("P" + item.Page + "      " + Handbook.Chapters[item.Chapter]+"   /   "+ item.Title);
-        }
-        searchHits.EndUpdate();
-        if(searchHits.Items.Count>0){
-            int exact=searchResults.FindIndex(r=>string.Equals(q,"P"+r.Page,StringComparison.OrdinalIgnoreCase)||r.Page.ToString()==q||
-                string.Equals(q,r.Title,StringComparison.OrdinalIgnoreCase));
-            searchHits.SelectedIndex=Math.Max(0,exact);
+        try {
+            searchHits.Items.Clear();
+            foreach (var row in LessonIndex.For(book).Find(q)) {
+                searchResults.Add(row.Lesson);
+                searchHits.Items.Add(row.Label);
+            }
+            if (searchResults.Count > 0) searchHits.SelectedIndex = 0;
+        } finally {
+            searchHits.EndUpdate();
         }
         searchHint.Text = q.Length == 0
             ? "共 " + book.Count + " 节 · 输入关键词筛选，Enter 打开"
             : "找到 " + searchHits.Items.Count + " 节 · Enter 打开，Esc 关闭";
-    }
-
-    static int SearchRank(Reading item,string q){
-        if(q.Length==0||("P"+item.Page).Equals(q,StringComparison.OrdinalIgnoreCase)||item.Page.ToString()==q)return 0;
-        if(item.Title.IndexOf(q,StringComparison.OrdinalIgnoreCase)>=0)return 1;
-        if(ExampleCatalog.All.Any(x=>x.Page==item.Page&&x.Title.IndexOf(q,StringComparison.OrdinalIgnoreCase)>=0))return 2;
-        return 3;
-    }
-    static bool Matches(Reading item, string q) {
-        if (("P"+item.Page).Equals(q,StringComparison.OrdinalIgnoreCase)||item.Page.ToString()==q)return true;
-        if (ExampleCatalog.All.Any(ex=>ex.Page==item.Page&&ex.Title.IndexOf(q,StringComparison.OrdinalIgnoreCase)>=0))return true;
-        if ((item.Title ?? "").IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0) return true;
-        if ((item.Part ?? "").IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0) return true;
-        if ((item.Lead ?? "").IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0) return true;
-        foreach (var note in item.Notes)
-            if ((note ?? "").IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0) return true;
-        return false;
     }
 
     void JumpToHit() {
@@ -190,11 +181,11 @@ public partial class Studio {
     void ShowShortcuts(){
         using(var help=new DeskWindow{Text="键盘快捷键",Font=ui,BackColor=Look.Page,ForeColor=Look.Body,
                                      Size=new Size(456,476),MinimumSize=new Size(406,430),StartPosition=FormStartPosition.CenterParent}){
-            var layout=Grid(9,2);
+            var layout=Grid(10,2);
             layout.Padding=new Padding(25,17,25,12);
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,62));layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,38));
-            string[] meanings={"搜索讲义","撤销或重做画布操作","删除选中的节点或连线","切换全屏画布","平移画布","播放或暂停","上一步或下一步","取消拖动或退出播放"};
-            string[] gestures={"Ctrl + F","Ctrl + Z / Y","Backspace","F11","拖动空白处","空格键","←   /   →","Esc"};
+            string[] meanings={"搜索讲义","复习计划与课程检索","撤销或重做画布操作","删除选中的节点或连线","切换全屏画布","平移画布","播放或暂停","上一步或下一步","取消拖动或退出播放"};
+            string[] gestures={"Ctrl + F","Ctrl + K","Ctrl + Z / Y","Backspace","F11","拖动空白处","空格键","←   /   →","Esc"};
             for(int i=0;i<meanings.Length;i++){
                 layout.RowStyles.Add(new RowStyle(SizeType.Percent,14));
                 layout.Controls.Add(LabelText(meanings[i],10,false,Look.Body),0,i);
@@ -202,7 +193,7 @@ public partial class Studio {
             }
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute,42));
             var done=new StudioButton{Text="关闭",DialogResult=DialogResult.OK,Dock=DockStyle.Fill};
-            Look.Button(done,false);layout.Controls.Add(done,1,8);help.Controls.Add(layout);help.CancelButton=done;help.AcceptButton=done;
+            Look.Button(done,false);layout.Controls.Add(done,1,9);help.Controls.Add(layout);help.CancelButton=done;help.AcceptButton=done;
             help.ShowDialog(this);
         }
     }

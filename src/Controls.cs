@@ -3,7 +3,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-public enum Glyph { None, Compass, Book, Lab, Play, Search, Arrow, Stack, List, Graph, Code, Film, Keys, Reset }
+public enum Glyph { None, Compass, Book, Lab, Play, Search, Arrow, Stack, List, Graph, Code, Film, Keys, Reset, Calendar }
 
 public static class Symbols {
     public static void Draw(Graphics g, Glyph icon, float cx, float cy, Color color, float size=20) {
@@ -19,6 +19,10 @@ public static class Symbols {
                 g.DrawEllipse(p,2,2,16,16);
                 g.DrawPolygon(p,new[]{new Point(14,6),new Point(11,11),new Point(6,14),new Point(9,9)});
                 break;
+            case Glyph.Calendar:
+                using(var outline=Look.Round(new Rectangle(2,4,16,14),5))g.DrawPath(p,outline);
+                g.DrawLine(p,2,8,18,8);g.DrawLine(p,6,2,6,6);g.DrawLine(p,14,2,14,6);
+                g.DrawLines(p,new[]{new Point(7,13),new Point(9,15),new Point(13,11)});break;
             case Glyph.Book:
                 g.DrawBezier(p,2,4,5,3,8,3,10,5);g.DrawBezier(p,10,5,13,3,15,3,18,4);
                 g.DrawBezier(p,2,15,5,14,8,14,10,16);g.DrawBezier(p,10,16,13,14,15,14,18,15);
@@ -71,7 +75,7 @@ public static class Symbols {
 }
 
 public class StudioButton : Button {
-    public bool Navigation;
+    public bool Navigation, TabStyle;
     public Glyph Icon;
     public string Hint="";
     protected bool hot, down;
@@ -89,15 +93,32 @@ public class StudioButton : Button {
         g.SmoothingMode=SmoothingMode.AntiAlias;
         g.Clear(Parent==null?Look.Page:Parent.BackColor);
         var bg=!Enabled?Look.ControlFill:down?FlatAppearance.MouseDownBackColor:hot?FlatAppearance.MouseOverBackColor:BackColor;
-        Symbols.Box(g,new Rectangle(0,0,Width-1,Height-1),bg,Navigation?15:13,
-            Focused&&ShowFocusCues?Look.Accent:Color.Transparent);
+        if(TabStyle){
+            bool selected=BackColor==Look.Pale;
+            var tone=selected?Look.Accent:hot?Look.Ink:Look.Muted;
+            if(hot||Focused&&ShowFocusCues)
+                Symbols.Box(g,new Rectangle(2,5,Width-5,Height-12),Look.Card,14,Focused&&ShowFocusCues?Look.Accent:Color.Transparent);
+            Symbols.Draw(g,Icon,Width<100?14:19,Height/2f-2,tone,18);
+            Symbols.Text(g,Text,Font,new Rectangle(Width<100?29:35,0,Width-32,Height-4),tone);
+            if(selected)Symbols.Box(g,new Rectangle(7,Height-3,Width-14,3),Look.Accent,3,Color.Transparent);
+            return;
+        }
+        Symbols.Box(g,new Rectangle(0,0,Width-1,Height-1),bg,Navigation?17:14,
+            Focused&&ShowFocusCues?Look.Accent:bg==Look.ControlFill?Look.RuleStrong:Color.Transparent);
         var fg=Enabled?ForeColor:Look.Disabled;
         if(Icon!=Glyph.None)Symbols.Draw(g,Icon,22,Height/2f,fg==Look.Body?Look.Muted:fg);
         bool left=Navigation||TextAlign==ContentAlignment.MiddleLeft||Icon!=Glyph.None;
         int x=Icon!=Glyph.None?43:left?13:3;
-        int end=Hint.Length>0?58:4;
+        int end=Hint.Length>0?(Hint.StartsWith("P")?40:60):4;
         Symbols.Text(g,Text,Font,new Rectangle(x,0,Width-x-end,Height),fg,left?TextFormatFlags.Left:TextFormatFlags.HorizontalCenter);
-        if(Hint.Length>0)Symbols.Text(g,Hint,Font,new Rectangle(Width-66,0,53,Height),Look.Muted,TextFormatFlags.Right);
+        if(Hint.Length>0){
+            using(var f=Look.Mono(9.5f,FontStyle.Regular)){
+                bool action=!Hint.StartsWith("P");
+                int w=Hint.Length>3?54:31;
+                if(action)Symbols.Box(g,new Rectangle(Width-w-9,Height/2-11,w,22),Look.Side,10,Look.Rule);
+                Symbols.Text(g,Hint,f,new Rectangle(Width-w-9,0,w,Height),action?Look.Body:Look.Faint,TextFormatFlags.HorizontalCenter);
+            }
+        }
     }
 }
 
@@ -110,7 +131,8 @@ public class BookHeader : Control {
     protected override void OnPaint(PaintEventArgs e) {
         var g=e.Graphics;g.Clear(Look.Page);g.SmoothingMode=SmoothingMode.AntiAlias;
         int offset=Step>0?148:0;
-        Symbols.Text(g,Section,meta,new Rectangle(2,0,Width-6-offset,21),Look.Accent);
+        Symbols.Draw(g,Glyph.Stack,11,11,Look.Accent,16);
+        Symbols.Text(g,Section,meta,new Rectangle(27,0,Width-30-offset,21),Look.Muted);
         Symbols.Text(g,Heading,title,new Rectangle(0,22,Width-6-offset,41),Look.Ink);
         Symbols.Text(g,Intro,lead,new Rectangle(2,63,Width-8,27),Look.Body);
         if(Step<=0)return;

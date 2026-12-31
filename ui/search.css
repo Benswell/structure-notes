@@ -1,0 +1,47 @@
+/* The planner opens this list as a dialog. Ctrl+F gives it a whole window. */
+dialog.search{width:min(610px,94vw);background:#151b1f;border-color:#39474b;box-shadow:0 24px 88px #02090cb0,0 1px 0 #465258 inset}
+.search .modal-body{padding:0}
+.search .modal-head{padding:12px 18px 8px 22px;margin:0}
+.course-search{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;min-width:0;height:100vh;padding:18px 20px 0;background:#13191c}
+.search .course-search{height:min(490px,calc(90vh - 54px));padding:0 17px;background:transparent}
+.course-search .query{gap:11px;background:#0e1417;color:#a8b6bc;padding:0 14px;border-radius:11px;border:1px solid #34464c}
+.course-search .query:focus-within{border-color:#61cbae;box-shadow:0 0 0 3px #64f4c410}
+.course-search .query:focus-within>svg{color:var(--accent)}
+.course-search .query input{height:45px;color:var(--ink);font-size:15px;outline:none;min-width:0;flex:1}
+.course-search .query input::placeholder{color:#8e9ea6}
+.course-search .query button{border-radius:100%;background:#273239;width:22px;height:22px}
+.found{white-space:nowrap;padding-left:13px;border-left:1px solid #304045;font-size:13px;color:#b0c4c6}
+.course-search [cmdk-list]{min-height:0;overflow:auto;scroll-padding:5px;scrollbar-gutter:stable;padding:0 5px 0 0;margin-right:-10px}
+.course-search [cmdk-item]{display:flex;gap:14px;align-items:center;cursor:pointer;border-radius:10px;padding:8px 14px;min-height:60px;position:relative;color:#e3ebef}
+.course-search [cmdk-item][data-selected=true]{background:#1a3933;box-shadow:inset 0 0 0 1px #2a5648;color:#f1fffa}
+.course-search [cmdk-item]>svg{margin-right:4px;opacity:0;color:var(--accent)}
+.course-search [cmdk-item][data-selected=true]>svg{opacity:1}
+.course-search .page{display:grid;place-items:center;flex:none;width:45px;height:30px;font:600 13px Consolas,monospace;border:1px solid #344045;color:#c0d1d6;background:#202a2e;border-radius:7px}
+.course-search [data-selected=true] .page{background:var(--accent);color:#103428;border-color:transparent}
+.course-search .result{display:grid;flex:1;min-width:0;gap:1px}
+.course-search .result b{font-weight:600}
+.course-search .result small{color:#99acb2}
+.course-search mark{background:none;color:#79efc9}
+.course-search [data-selected=true] small{color:#b0cec5}
+.course-search .plain{padding:6px 8px;background:none;color:#afc2c9;font-size:12px}
+.course-search .tag{padding:4px 8px;min-width:64px;justify-content:center;gap:4px;font-size:12px;color:var(--accent)}
+.course-search [data-selected=true] .tag:not(.included){background:#6cebbd;color:#103428;border-radius:7px;font-weight:600}
+.course-search .included{color:#afc2c9}
+.course-search footer,.course-search .keys,.course-search .keys span{display:flex;align-items:center;gap:5px}
+.course-search footer{padding:8px 1px;min-height:44px;border-top:1px solid #304045;justify-content:space-between;font-size:12px;color:#afbdc2}
+.course-search .keys{gap:16px}
+.course-search kbd{border:1px solid #38454a;color:#c8d6db;background:#212a2f;font:12px/18px "Segoe UI",sans-serif}
+.course-search footer button{padding:5px 8px;color:#6cebbd}
+.course-search [cmdk-empty]{height:clamp(140px,33vh,205px);display:grid;justify-items:center;align-content:center;gap:6px;color:#9db0b9;font-size:13px}
+.course-search [cmdk-empty] strong{font-size:15px;color:var(--ink)}
+.course-search [cmdk-empty] div{display:flex;gap:8px;margin-top:6px}
+.course-search [cmdk-empty] button{padding:4px 12px;background:#213131;color:var(--accent)}
+@media(max-width:530px){
+  .course-search,.search .course-search{padding-inline:11px}
+  .course-search [cmdk-item]{gap:9px;padding-inline:9px}
+  .course-search .keys{gap:9px}
+  .course-search footer button kbd,.course-search .plain svg{display:none}
+  .course-search .query input{font-size:14px}
+}
+@media(max-width:410px){.course-search .keys span:last-child{display:none}.course-search .plain{padding-inline:4px}}
+@media(max-height:380px){.course-search{padding-top:10px;gap:6px}.course-search [cmdk-item]{min-height:52px;padding-block:5px}.course-search .query input{height:39px}}

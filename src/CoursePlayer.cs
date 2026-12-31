@@ -22,7 +22,7 @@ public sealed class CoursePlayer : DeskWindow {
     readonly CodeContext code=new CodeContext{Dock=DockStyle.Fill};
     readonly Label note=new Label(),counter=new Label();
     readonly Button back=new StudioButton(),play=new StudioButton(),next=new StudioButton();
-    readonly FilterPicker languages=new FilterPicker();
+    readonly FilterPicker languages=new FilterPicker{MenuIcon=Glyph.Code};
     readonly StepRail rail=new StepRail();
     readonly Timer clock=new Timer{Interval=1400};
     readonly int[] intervals={2400,1400,870,500};

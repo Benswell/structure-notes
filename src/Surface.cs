@@ -17,33 +17,6 @@ public class Surface : Panel {
         var s=new Surface{Padding=padding,Margin=Padding.Empty};child.Dock=DockStyle.Fill;child.BackColor=Look.Card;s.Controls.Add(child);return s;
     }
 }
-public class FilterPicker : ComboBox {
-    public FilterPicker(){
-        SetStyle(ControlStyles.UserPaint|ControlStyles.OptimizedDoubleBuffer|ControlStyles.ResizeRedraw,true);
-        MaxDropDownItems=24;
-        FlatStyle=FlatStyle.Flat;BackColor=Look.ControlFill;ForeColor=Look.Ink;DrawMode=DrawMode.OwnerDrawFixed;
-        DrawItem+=(o,e)=>{if(e.Index<0)return;
-            using(var brush=new SolidBrush((e.State&DrawItemState.Selected)!=0?Look.Raised:Look.ControlFill))e.Graphics.FillRectangle(brush,e.Bounds);
-            TextRenderer.DrawText(e.Graphics,GetItemText(Items[e.Index]),Font,e.Bounds,Look.Ink,TextFormatFlags.Left|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis);};
-    }
-    protected override void OnPaint(PaintEventArgs e){
-        e.Graphics.Clear(Parent==null?Look.Card:Parent.BackColor);
-        e.Graphics.SmoothingMode=SmoothingMode.AntiAlias;
-        using(var shape=Look.Round(new Rectangle(0,0,Width-1,Height-1),9))
-        using(var fill=new SolidBrush(Look.ControlFill))
-        using(var border=new Pen(Focused?Look.Accent:Look.RuleStrong)){
-            e.Graphics.FillPath(fill,shape);e.Graphics.DrawPath(border,shape);
-        }
-        TextRenderer.DrawText(e.Graphics,Text,Font,new Rectangle(8,0,Math.Max(1,Width-33),Height),
-            Look.Ink,TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine|TextFormatFlags.EndEllipsis|TextFormatFlags.NoPrefix);
-        int x=Width-14,y=Height/2;
-        using(var pen=new Pen(Focused?Look.Accent:Look.Muted,1.6f))
-            e.Graphics.DrawLines(pen,new[]{new Point(x-4,y-2),new Point(x,y+2),new Point(x+4,y-2)});
-    }
-    protected override void OnSelectedIndexChanged(EventArgs e){base.OnSelectedIndexChanged(e);Invalidate();}
-    protected override void OnGotFocus(EventArgs e){base.OnGotFocus(e);Invalidate();}
-    protected override void OnLostFocus(EventArgs e){base.OnLostFocus(e);Invalidate();}
-}
 public class NavGlyph {
     public static void Draw(Graphics g,int which,int x,int y,Color color){
         var state=g.Save();g.TranslateTransform(x,y);g.SmoothingMode=SmoothingMode.AntiAlias;

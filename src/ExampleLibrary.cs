@@ -8,7 +8,7 @@ using System.Windows.Forms;
 public sealed class ExampleLibrary : DeskWindow {
     readonly Dictionary<string,Session> sessions;
     readonly int canvasValue;
-    readonly FilterPicker subject=new FilterPicker();
+    readonly FilterPicker subject=new FilterPicker{MenuIcon=Glyph.Lab};
     readonly TextBox query=new TextBox();
     readonly ListBox results=new ListBox();
     readonly RadioButton sample=new SourceChoice(),canvas=new SourceChoice();

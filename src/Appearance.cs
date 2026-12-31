@@ -11,26 +11,26 @@ public static class Look {
     public const string MonoFamily = "Consolas";
 
     // 层次：Page < Side < Card < ControlFill < Raised
-    public static readonly Color Page = Color.FromArgb(16, 21, 30);
-    public static readonly Color Card = Color.FromArgb(24, 33, 46);
-    public static readonly Color Side = Color.FromArgb(18, 25, 35);
-    public static readonly Color Raised = Color.FromArgb(41, 56, 74);
-    public static readonly Color ControlFill = Color.FromArgb(32, 45, 61);
-    public static readonly Color Rule = Color.FromArgb(42, 55, 72);
-    public static readonly Color RuleStrong = Color.FromArgb(60, 80, 101);
+    public static readonly Color Page = Color.FromArgb(14, 17, 20);
+    public static readonly Color Card = Color.FromArgb(24, 29, 33);
+    public static readonly Color Side = Color.FromArgb(18, 22, 25);
+    public static readonly Color Raised = Color.FromArgb(45, 55, 60);
+    public static readonly Color ControlFill = Color.FromArgb(34, 41, 46);
+    public static readonly Color Rule = Color.FromArgb(46, 55, 60);
+    public static readonly Color RuleStrong = Color.FromArgb(67, 82, 90);
 
     // 文字：Ink 用于标题与数值，Body 用于正文，Muted 用于说明，Faint 用于占位
-    public static readonly Color Ink = Color.FromArgb(242, 246, 250);
-    public static readonly Color Body = Color.FromArgb(211, 221, 233);
-    public static readonly Color Muted = Color.FromArgb(157, 176, 197);
-    public static readonly Color Faint = Color.FromArgb(128, 149, 173);
+    public static readonly Color Ink = Color.FromArgb(244, 247, 248);
+    public static readonly Color Body = Color.FromArgb(208, 218, 221);
+    public static readonly Color Muted = Color.FromArgb(156, 172, 179);
+    public static readonly Color Faint = Color.FromArgb(133, 150, 158);
     public static readonly Color Disabled = Color.FromArgb(99, 117, 139);
 
     // 语义色
-    public static readonly Color Accent = Color.FromArgb(96, 228, 194);
-    public static readonly Color Pale = Color.FromArgb(26, 61, 61);
+    public static readonly Color Accent = Color.FromArgb(108, 235, 189);
+    public static readonly Color Pale = Color.FromArgb(26, 61, 51);
     public static readonly Color Success = Color.FromArgb(102, 228, 176);
-    public static readonly Color Warn = Color.FromArgb(255, 188, 118);
+    public static readonly Color Warn = Color.FromArgb(255, 197, 126);
     public static readonly Color Danger = Color.FromArgb(255, 150, 142);
 
     public static Font Ui(float size, FontStyle style) {
@@ -69,7 +69,7 @@ public static class Look {
             b.EnabledChanged += delegate { Repaint(b); };
         }
         b.Padding = new Padding(8, 0, 8, 0);
-        if (b.Dock != DockStyle.Fill) b.Height = 34;
+        if (b.Dock != DockStyle.Fill && (!(b is StudioButton)||!((StudioButton)b).TabStyle)) b.Height = 34;
         b.Cursor = Cursors.Hand;
         Repaint(b);
     }

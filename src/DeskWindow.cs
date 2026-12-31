@@ -13,10 +13,11 @@ public class DeskWindow : Form {
     bool suspended;
     internal bool SearchSuspended {
         get{return suspended;}
-        set{suspended=value;caption.Invalidate();}
+        set{suspended=value;caption.UpdateTabs();caption.Invalidate();}
     }
     static readonly Lazy<Icon> ApplicationIcon=new Lazy<Icon>(()=>Icon.ExtractAssociatedIcon(Application.ExecutablePath));
     readonly TitleStrip caption;
+    protected void SetNavigation(params Button[] tabs){caption.SetTabs(tabs);}
     public DeskWindow(){
         FormBorderStyle=FormBorderStyle.None;
         Icon=ApplicationIcon.Value;
@@ -85,7 +86,7 @@ public class DeskWindow : Form {
         Point dragStart;
         public TitleStrip(DeskWindow owner){
             host=owner;Dock=DockStyle.Top;Height=56;Margin=Padding.Empty;DoubleBuffered=ResizeRedraw=true;
-            BackColor=Look.Side;AccessibleName="标题栏";AccessibleRole=AccessibleRole.TitleBar;
+            BackColor=Look.Page;AccessibleName="标题栏";AccessibleRole=AccessibleRole.TitleBar;
         }
         protected override void OnHandleCreated(EventArgs e){base.OnHandleCreated(e);Application.AddMessageFilter(this);}
         protected override void OnHandleDestroyed(EventArgs e){Application.RemoveMessageFilter(this);base.OnHandleDestroyed(e);}
@@ -122,10 +123,27 @@ public class DeskWindow : Form {
             Cursor.Current=EdgeCursor(hit);
             return true;
         }
+        Button[] tabs;
+        int navEnd;
+        public void SetTabs(Button[] items){
+            tabs=items;Controls.AddRange(tabs);
+            SizeChanged+=delegate{UpdateTabs();};
+            UpdateTabs();
+        }
+        public void UpdateTabs(){
+            if(tabs==null)return;
+            int x=Width<1000?167:219;
+            int w=Width<1000?94:109;
+            foreach(var tab in tabs){
+                tab.Visible=!host.SearchSuspended;
+                tab.SetBounds(x,5,w,Height-6);x+=w;
+            }
+            navEnd=x;
+        }
         Rectangle SearchRect {
             get{
-                int w=Math.Min(396,Width-460);
-                return host.FindLesson==null||host.SearchSuspended||w<175?Rectangle.Empty:new Rectangle((Width-w)/2,10,w,35);
+                int w=Math.Min(308,Width-183-navEnd);
+                return host.FindLesson==null||host.SearchSuspended||w<118?Rectangle.Empty:new Rectangle(Width-161-w,11,w,34);
             }
         }
         int At(Point p){
@@ -160,17 +178,16 @@ public class DeskWindow : Form {
             }
         }
         protected override void OnPaint(PaintEventArgs e){
-            var g=e.Graphics;g.Clear(Look.Side);g.SmoothingMode=SmoothingMode.AntiAlias;
+            var g=e.Graphics;g.Clear(Look.Page);g.SmoothingMode=SmoothingMode.AntiAlias;
             using(var border=new Pen(Look.Rule))g.DrawLine(border,0,Height-1,Width,Height-1);
-            Symbols.Box(g,new Rectangle(22,12,31,31),Look.Accent,16,Color.Transparent);
-            Symbols.Draw(g,Glyph.Lab,37.5f,27.5f,Look.Page,23);
+            Symbols.Draw(g,Glyph.Stack,36,28,Look.Accent,30);
             bool home=host.FindLesson!=null;
             Symbols.Text(g,home?"结构手记":host.Text,home?brand:Font,new Rectangle(65,0,Width-216,55),Look.Ink);
             var box=SearchRect;
             if(!box.IsEmpty){
-                Symbols.Box(g,box,hot==4?Look.Raised:Look.ControlFill,17,hot==4?Look.RuleStrong:Look.Rule);
+                Symbols.Box(g,box,hot==4?Look.ControlFill:Look.Card,15,hot==4?Look.Accent:Look.Rule);
                 Symbols.Draw(g,Glyph.Search,box.X+19,27.5f,Look.Muted,17);
-                Symbols.Text(g,"搜索讲义、算法或课号",small,new Rectangle(box.X+36,0,box.Width-108,54),Look.Muted);
+                Symbols.Text(g,box.Width<226?"搜索":"搜索讲义或算法",small,new Rectangle(box.X+36,0,box.Width-100,54),Look.Muted);
                 Symbols.Box(g,new Rectangle(box.Right-64,17,54,21),Look.Side,8,Look.RuleStrong);
                 Symbols.Text(g,"Ctrl F",keys,new Rectangle(box.Right-64,17,54,21),Look.Muted,TextFormatFlags.HorizontalCenter);
             }

@@ -30,6 +30,13 @@
     <Reference Include="System.Drawing" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Web.Extensions" />
+    <Reference Include="Microsoft.Web.WebView2.Core"><HintPath>vendor\webview2\Microsoft.Web.WebView2.Core.dll</HintPath><Private>True</Private></Reference>
+    <Reference Include="Microsoft.Web.WebView2.WinForms"><HintPath>vendor\webview2\Microsoft.Web.WebView2.WinForms.dll</HintPath><Private>True</Private></Reference>
+    <Content Include="vendor\webview2\runtimes\**\WebView2Loader.dll">
+      <Link>runtimes\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <EmbeddedResource Include="..\ui\panel.html"><LogicalName>Planner.html</LogicalName></EmbeddedResource>
     <Compile Include="*.cs" />
     <None Include="StructureNotes.ico" />
     <EmbeddedResource Include="lessons.json"><LogicalName>lessons.json</LogicalName></EmbeddedResource>
